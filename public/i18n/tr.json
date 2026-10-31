@@ -62,5 +62,19 @@
       "GRANNIES": "Adviye'nin Tarifleri",
       "CLASSICS": "Klasikler"
     }
+  },
+  "RECIPES": {
+    "TRILECE": "Geleneksel Trileçe",
+    "INGREDIENTS": {
+      "MILK": "1 Litre İnek Sütü",
+      "FLOUR": "2 Su Bardağı Buğday Unu",
+      "SUGAR": "1 Su Bardağı Toz Şeker"
+    }
+  },
+  "RECIPE_DETAIL": {
+    "BACK": "Diyet Paneline Dön",
+    "INGREDIENTS": "İçindekiler",
+    "WARNING_TITLE": "Diyet Uyuşmazlığı Tespit Edildi",
+    "WARNING_DESC": "Bu tarif aktif profilinizle uyuşmayan süt ve glüten içermektedir."
   }
 }

@@ -1,4 +1,4 @@
-import { Component, signal, WritableSignal, Output, EventEmitter, ElementRef, ViewChild } from '@angular/core';
+import { Component, signal, WritableSignal, Output, EventEmitter, ElementRef, ViewChild, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -17,6 +17,18 @@ export class MessageInput {
   public isDragging: WritableSignal<boolean> = signal(false);
   public stagedImage: WritableSignal<string | null> = signal(null);
   public inputText: WritableSignal<string> = signal('');
+
+  @Input() set prefillText(val: string) {
+    if (val) {
+      this.inputText.set(val);
+      // Timeout ensures the ViewChild is fully rendered before setting the DOM value
+      setTimeout(() => {
+        if (this.textareaRef) {
+          this.textareaRef.nativeElement.value = val;
+        }
+      });
+    }
+  }
 
   public onDragOver(event: DragEvent): void {
     event.preventDefault();

@@ -67,6 +67,21 @@
       "GRANNIES": "Grannies",
       "CLASSICS": "Classics"
     }
-  }
+  },
   
+  "RECIPES": {
+    "TRILECE": "Traditional Trileçe (Three Milk Cake)",
+    "INGREDIENTS": {
+      "MILK": "1 Liter Cow's Milk",
+      "FLOUR": "2 Cups Wheat Flour",
+      "SUGAR": "1 Cup White Sugar"
+    }
+  },
+  "RECIPE_DETAIL": {
+    "BACK": "Back to Dashboard",
+    "INGREDIENTS": "Ingredients",
+    "WARNING_TITLE": "Dietary Conflict Detected",
+    "WARNING_DESC": "This recipe contains milk and gluten, which conflict with your active profile."
+  }
+
 }

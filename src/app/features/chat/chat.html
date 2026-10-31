@@ -30,5 +30,5 @@
     </app-message-list>
   }
   
-  <app-message-input (send)="handleSendMessage($event)"></app-message-input>
+  <app-message-input (send)="handleSendMessage($event)" [prefillText]="activePrefill()"></app-message-input>
 </div>
