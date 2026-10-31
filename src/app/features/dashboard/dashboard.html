@@ -1,0 +1,126 @@
+<div class="h-full overflow-y-auto p-6 md:p-10 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+  
+  <header class="mb-10">
+    <h1 class="text-3xl font-extrabold text-slate-800 dark:text-slate-100">
+      {{ 'DASHBOARD.GREETING' | translate }}
+    </h1>
+    <p class="text-slate-500 dark:text-slate-400 mt-2">
+      {{ 'DASHBOARD.SUBTITLE' | translate }}
+    </p>
+  </header>
+
+  <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+    
+    <!-- Left Column: Dietary Profile & Saved Vault -->
+    <div class="xl:col-span-1 flex flex-col gap-8">
+      
+      <!-- Dietary Profile Widget -->
+      <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100">{{ 'DASHBOARD.ACTIVE_PROFILE' | translate }}</h2>
+          <button class="text-aiPurple-500 hover:text-aiPurple-600 font-semibold text-sm">{{ 'DASHBOARD.EDIT' | translate }}</button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          @for (restriction of activeProfile().restrictions; track $index) {
+            <!-- Translated dynamically! -->
+            <span class="px-3 py-1 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-xs font-bold uppercase tracking-wider rounded-lg border border-red-100 dark:border-red-800/30">
+              {{ restriction | translate }}
+            </span>
+          }
+        </div>
+      </section>
+
+      <!-- Saved Customized Recipes -->
+      <section>
+        <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 mb-4">{{ 'DASHBOARD.SAVED_VAULT' | translate }}</h2>
+        <div class="flex flex-col gap-4">
+          @for (recipe of savedRecipes(); track recipe.id) {
+            <div class="flex items-center p-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:border-aiPurple-400 transition-colors cursor-pointer">
+              <img [src]="recipe.imageUrl" [alt]="recipe.title | translate" class="w-16 h-16 rounded-xl object-cover" />
+              <div class="ml-4">
+                <h3 class="font-semibold text-slate-800 dark:text-slate-200 text-sm">{{ recipe.title | translate }}</h3>
+                <span class="text-xs text-slate-500 dark:text-slate-400">{{ recipe.tags[0] | translate }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Adviye's Legacy & Classic Catalog -->
+    <div class="xl:col-span-2">
+      <section>
+        
+        <!-- Header with Sleek Filter Toggle -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100">{{ 'DASHBOARD.GRANNYS_CATALOG' | translate }}</h2>
+          
+          <!-- Filter Pill Group -->
+          <div class="flex items-center bg-slate-200/50 dark:bg-slate-800 p-1 rounded-xl w-full sm:w-auto">
+            <button (click)="setFilter('all')"
+                    [class.bg-white]="activeFilter() === 'all'"
+                    [class.dark:bg-slate-700]="activeFilter() === 'all'"
+                    [class.shadow-sm]="activeFilter() === 'all'"
+                    [class.text-aiPurple-600]="activeFilter() === 'all'"
+                    [class.dark:text-aiPurple-400]="activeFilter() === 'all'"
+                    [class.text-slate-500]="activeFilter() !== 'all'"
+                    class="flex-1 sm:flex-none px-4 py-1.5 text-xs font-bold rounded-lg transition-all duration-200">
+              {{ 'DASHBOARD.FILTERS.ALL' | translate }}
+            </button>
+            <button (click)="setFilter('granny')"
+                    [class.bg-white]="activeFilter() === 'granny'"
+                    [class.dark:bg-slate-700]="activeFilter() === 'granny'"
+                    [class.shadow-sm]="activeFilter() === 'granny'"
+                    [class.text-aiPurple-600]="activeFilter() === 'granny'"
+                    [class.dark:text-aiPurple-400]="activeFilter() === 'granny'"
+                    [class.text-slate-500]="activeFilter() !== 'granny'"
+                    class="flex-1 sm:flex-none px-4 py-1.5 text-xs font-bold rounded-lg transition-all duration-200">
+              {{ 'DASHBOARD.FILTERS.GRANNIES' | translate }}
+            </button>
+            <button (click)="setFilter('classic')"
+                    [class.bg-white]="activeFilter() === 'classic'"
+                    [class.dark:bg-slate-700]="activeFilter() === 'classic'"
+                    [class.shadow-sm]="activeFilter() === 'classic'"
+                    [class.text-aiPurple-600]="activeFilter() === 'classic'"
+                    [class.dark:text-aiPurple-400]="activeFilter() === 'classic'"
+                    [class.text-slate-500]="activeFilter() !== 'classic'"
+                    class="flex-1 sm:flex-none px-4 py-1.5 text-xs font-bold rounded-lg transition-all duration-200">
+              {{ 'DASHBOARD.FILTERS.CLASSICS' | translate }}
+            </button>
+          </div>
+        </div>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <!-- Iterate over the reactive filtered signal! -->
+          @for (recipe of filteredRecipes(); track recipe.id) {
+            <div class="flex flex-col bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow group">
+              <div class="h-48 overflow-hidden relative">
+                <img [src]="recipe.imageUrl" [alt]="recipe.title | translate" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <div class="absolute top-3 left-3 px-3 py-1 bg-white/90 dark:bg-slate-900/90 backdrop-blur text-xs font-bold rounded-lg text-slate-700 dark:text-slate-300 shadow-sm">
+                  {{ recipe.type === 'granny' ? ('DASHBOARD.FILTERS.GRANNIES' | translate) : ('DASHBOARD.FILTERS.CLASSICS' | translate) }}
+                </div>
+              </div>
+              <div class="p-5 flex-1 flex flex-col justify-between">
+                <div>
+                  <h3 class="font-bold text-lg text-slate-800 dark:text-slate-100 mb-2">{{ recipe.title | translate }}</h3>
+                  <div class="flex flex-wrap gap-2 mb-4">
+                    @for (tag of recipe.tags; track $index) {
+                      <span class="text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-md">{{ tag | translate }}</span>
+                    }
+                  </div>
+                </div>
+                <!-- Passes full recipe object to trigger router navigation -->
+                <button (click)="tryWithAI(recipe)" class="w-full py-2.5 bg-aiPurple-50 dark:bg-aiPurple-500/10 text-aiPurple-600 dark:text-aiPurple-400 font-bold text-sm rounded-xl hover:bg-aiPurple-100 dark:hover:bg-aiPurple-500/20 transition-colors flex items-center justify-center gap-2">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                  </svg>
+                  {{ 'DASHBOARD.TRY_WITH_AI' | translate }}
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

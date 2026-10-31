@@ -49,7 +49,14 @@ export class Sidebar implements OnInit {
 
   // Toggles the Smart Assistant menu open/closed.
   public toggleChatMenu(): void {
+    // Toggle the visual accordion
     this.isChatExpanded.update(val => !val);
+    
+    // Automatically route the user to a fresh new chat session
+    this.router.navigate(['/chat']);
+    
+    // Enhance mobile UX by closing the off-canvas drawer automatically
+    this.closeMobileMenu();
   }
 
   // Theme toggle logic for perfect UX.

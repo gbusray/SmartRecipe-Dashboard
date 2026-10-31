@@ -26,5 +26,41 @@
     "NEW_CHAT": "Yeni Tarif Sohbeti",
     "RECENT": "Son Kullanılanlar",
     "DIET_STATUS": "Glütensiz"
+  },
+  
+  "ALLERGENS": {
+    "GLUTEN_FREE": "Glütensiz",
+    "DAIRY_FREE": "Süt Ürünü İçermez",
+    "NO_TOMATO": "Domates İçermez",
+    "NO_MINT": "Nane İçermez"
+  },
+  "RECIPES": {
+    "MEATBALLS": "Geleneksel İsveç Köftesi",
+    "BURGER": "Klasik Ev Yapımı Burger",
+    "MATCHA": "Törensel Matcha Latte (Badem Sütü)",
+    "PANCAKES": "Glütensiz Pankek",
+    "TAGS": {
+      "LEGACY": "Miras",
+      "CONTAINS_DAIRY": "Süt Ürünü İçerir",
+      "CONTAINS_GLUTEN": "Glüten İçerir",
+      "CLASSIC": "Klasik",
+      "HIGH_PROTEIN": "Yüksek Protein",
+      "BEVERAGE": "İçecek",
+      "BREAKFAST": "Kahvaltı"
+    }
+  },
+  "DASHBOARD": {
+    "GREETING": "Diyet Paneli",
+    "SUBTITLE": "Güvenli profillerinizi yönetin ve uyarlanabilir tarifleri keşfedin.",
+    "ACTIVE_PROFILE": "Aktif Kısıtlamalar",
+    "EDIT": "Düzenle",
+    "SAVED_VAULT": "Kaydedilen Güvenli Tarifler",
+    "GRANNYS_CATALOG": "Adviye'nin Tarifleri & Klasikler",
+    "TRY_WITH_AI": "Yapay Zeka ile Uyarla",
+    "FILTERS": {
+      "ALL": "Tümü",
+      "GRANNIES": "Adviye'nin Tarifleri",
+      "CLASSICS": "Klasikler"
+    }
   }
 }

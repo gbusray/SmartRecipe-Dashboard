@@ -8,10 +8,12 @@
       "APPLES": "What can I make with apples? 🍏",
       "VEGAN_DINNER": "I need a high-protein vegan dinner 🌱"
     },
+
     "MOCK_AI_RESPONSE": "**Success!** Here is a fantastic recipe for you based on your request. \n\n- Delicious \n- Gluten-Free \n- Safe",
     "INPUT_PLACEHOLDER": "Ask for a recipe or drop an image...",
     "DISCLAIMER": "SmartRecipe can make mistakes. Verify dietary allergens.",
     "DROP_IMAGE": "Drop food image here! 🥗",
+    
     "ARIA": {
       "DISCARD_IMAGE": "Discard selected image",
       "UPLOAD_IMAGE": "Upload image attachment",
@@ -19,6 +21,7 @@
       "SEND_MESSAGE": "Send message"
     }
   },
+
   "SIDEBAR": {
     "SUBTITLE": "AI DIETARY ASSISTANT",
     "DASHBOARD": "Dietary Dashboard",
@@ -26,5 +29,44 @@
     "NEW_CHAT": "New Recipe Chat",
     "RECENT": "Recent",
     "DIET_STATUS": "Gluten-Free"
+  },
+
+  "ALLERGENS": {
+    "GLUTEN_FREE": "Gluten-Free",
+    "DAIRY_FREE": "Dairy-Free",
+    "NO_TOMATO": "No Tomato",
+    "NO_MINT": "No Mint"
+  },
+
+  "RECIPES": {
+    "MEATBALLS": "Traditional Swedish Meatballs",
+    "BURGER": "Classic Homemade Burger",
+    "MATCHA": "Ceremonial Matcha Latte (Almond Milk)",
+    "PANCAKES": "Gluten-Free Pancakes",
+    "TAGS": {
+      "LEGACY": "Legacy",
+      "CONTAINS_DAIRY": "Contains Dairy",
+      "CONTAINS_GLUTEN": "Contains Gluten",
+      "CLASSIC": "Classic",
+      "HIGH_PROTEIN": "High Protein",
+      "BEVERAGE": "Beverage",
+      "BREAKFAST": "Breakfast"
+    }
+  },
+
+  "DASHBOARD": {
+    "GREETING": "Dietary Dashboard",
+    "SUBTITLE": "Manage your safe profiles and explore AI-adaptable recipes.",
+    "ACTIVE_PROFILE": "Active Restrictions",
+    "EDIT": "Edit",
+    "SAVED_VAULT": "Saved Safe Recipes",
+    "GRANNYS_CATALOG": "Grannies Recipes & Classics",
+    "TRY_WITH_AI": "Adapt with AI",
+    "FILTERS": {
+      "ALL": "All",
+      "GRANNIES": "Grannies",
+      "CLASSICS": "Classics"
+    }
   }
+  
 }
