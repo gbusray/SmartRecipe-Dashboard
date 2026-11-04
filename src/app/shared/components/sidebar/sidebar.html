@@ -69,9 +69,9 @@
 
   <div class="sidebar__footer">
     <!-- Clean profile avatar icon -->
-    <div class="sidebar__profile" [title]="'Gevher Büşra - ' + ('SIDEBAR.DIET_STATUS' | translate)" style="cursor: pointer;">
-      <div class="sidebar__avatar">GB</div>
-    </div>
+    <a [routerLink]="['/profile']" class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-aiPurple-400 transition-all">
+      <span class="text-green-700 font-bold text-sm">GB</span>
+    </a>
     
     <div class="sidebar__footer-actions">
       <!-- Fully interactive EN | TR language toggle -->

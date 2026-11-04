@@ -1,4 +1,11 @@
 {
+  "ALLERGENS": {
+    "GLUTEN_FREE": "Glütensiz",
+    "DAIRY_FREE": "Süt Ürünü İçermez",
+    "NO_TOMATO": "Domates İçermez",
+    "NO_MINT": "Nane İçermez"
+  },
+
   "CHAT": {
     "HEADER_TITLE": "Akıllı Tarif Asistanı",
     "WELCOME_TITLE": "Bugün sana nasıl yardımcı olabilirim?",
@@ -19,6 +26,7 @@
       "SEND_MESSAGE": "Mesajı gönder"
     }
   },
+
   "SIDEBAR": {
     "SUBTITLE": "YAPAY ZEKA DİYET ASİSTANI",
     "DASHBOARD": "Diyet Paneli",
@@ -27,18 +35,18 @@
     "RECENT": "Son Kullanılanlar",
     "DIET_STATUS": "Glütensiz"
   },
-  
-  "ALLERGENS": {
-    "GLUTEN_FREE": "Glütensiz",
-    "DAIRY_FREE": "Süt Ürünü İçermez",
-    "NO_TOMATO": "Domates İçermez",
-    "NO_MINT": "Nane İçermez"
-  },
+
   "RECIPES": {
     "MEATBALLS": "Geleneksel İsveç Köftesi",
     "BURGER": "Klasik Ev Yapımı Burger",
     "MATCHA": "Törensel Matcha Latte (Badem Sütü)",
     "PANCAKES": "Glütensiz Pankek",
+    "TRILECE": "Geleneksel Trileçe",
+    "INGREDIENTS": {
+      "MILK": "1 Litre İnek Sütü",
+      "FLOUR": "2 Su Bardağı Buğday Unu",
+      "SUGAR": "1 Su Bardağı Toz Şeker"
+    },
     "TAGS": {
       "LEGACY": "Miras",
       "CONTAINS_DAIRY": "Süt Ürünü İçerir",
@@ -49,13 +57,16 @@
       "BREAKFAST": "Kahvaltı"
     }
   },
+
   "DASHBOARD": {
     "GREETING": "Diyet Paneli",
     "SUBTITLE": "Güvenli profillerinizi yönetin ve uyarlanabilir tarifleri keşfedin.",
     "ACTIVE_PROFILE": "Aktif Kısıtlamalar",
     "EDIT": "Düzenle",
     "SAVED_VAULT": "Kaydedilen Güvenli Tarifler",
-    "GRANNYS_CATALOG": "Adviye'nin Tarifleri & Klasikler",
+    "ALL_RECIPES": "Tüm Tarifler",
+    "TITLE_GRANNIES": "Adviye'nin Tarifleri",
+    "TITLE_CLASSICS": "Klasik Tarifler",
     "TRY_WITH_AI": "Yapay Zeka ile Uyarla",
     "FILTERS": {
       "ALL": "Tümü",
@@ -63,18 +74,42 @@
       "CLASSICS": "Klasikler"
     }
   },
-  "RECIPES": {
-    "TRILECE": "Geleneksel Trileçe",
-    "INGREDIENTS": {
-      "MILK": "1 Litre İnek Sütü",
-      "FLOUR": "2 Su Bardağı Buğday Unu",
-      "SUGAR": "1 Su Bardağı Toz Şeker"
-    }
-  },
+
   "RECIPE_DETAIL": {
     "BACK": "Diyet Paneline Dön",
     "INGREDIENTS": "İçindekiler",
     "WARNING_TITLE": "Diyet Uyuşmazlığı Tespit Edildi",
     "WARNING_DESC": "Bu tarif aktif profilinizle uyuşmayan süt ve glüten içermektedir."
+  },
+  
+  "AUTH": {
+    "WELCOME_BACK": "Tekrar hoş geldin",
+    "CREATE_ACCOUNT": "Hesap oluştur",
+    "SUBTITLE_LOGIN": "Diyet paneline erişmek için bilgilerini gir.",
+    "SUBTITLE_SIGNUP": "Yapay zeka destekli güvenli tarifler için SmartRecipe'a katıl.",
+    "EMAIL": "E-posta adresi",
+    "PASSWORD": "Şifre",
+    "NAME": "Ad Soyad",
+    "FORGOT_PASSWORD": "Şifremi unuttum?",
+    "LOGIN_BTN": "Giriş yap",
+    "SIGNUP_BTN": "Kayıt ol",
+    "GOOGLE_BTN": "Google ile devam et",
+    "OR_DIVIDER": "Veya şununla devam et",
+    "NO_ACCOUNT": "Hesabın yok mu?",
+    "HAVE_ACCOUNT": "Zaten bir hesabın var mı?",
+    "DIETARY_RESTRICTIONS": "Diyet Kısıtlamaları (İsteğe Bağlı)",
+    "SELECT_ACTIVE": "Geçerli kısıtlamaları seçin:"
+  },
+
+  "PROFILE": {
+    "TITLE": "Profil & Ayarlar",
+    "PERSONAL_INFO": "Kişisel Bilgiler",
+    "NAME": "Ad Soyad",
+    "EMAIL": "E-posta Adresi",
+    "DIETARY_PREFS": "Diyet Kısıtlamaları",
+    "DIETARY_SUBTITLE": "Yapay zeka tüm tarifleri buradaki aktif seçimlerine göre güvenli hale getirir.",
+    "SAVE_BTN": "Değişiklikleri Kaydet",
+    "LOGOUT_BTN": "Çıkış Yap",
+    "SUCCESS_MSG": "Profilin başarıyla güncellendi! ✨"
   }
 }

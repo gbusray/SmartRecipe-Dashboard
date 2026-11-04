@@ -1,0 +1,115 @@
+<div class="h-full w-full overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+  <!-- Bu iç div sayesinde içerik uzarsa scroll, kısaysa dikey hizalama mükemmel çalışır -->
+  <div class="flex min-h-full items-center justify-center p-4 sm:p-8">
+    
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-xl">
+      
+      <!-- Header -->
+      <div class="text-center mb-6">
+        <h1 class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 flex items-center justify-center gap-2 mb-1.5">
+          Smart<span class="text-aiPurple-500">Recipe</span>
+        </h1>
+        <h2 class="text-lg sm:text-xl font-bold text-slate-700 dark:text-slate-200">
+          {{ (isLoginMode() ? 'AUTH.WELCOME_BACK' : 'AUTH.CREATE_ACCOUNT') | translate }}
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+          {{ (isLoginMode() ? 'AUTH.SUBTITLE_LOGIN' : 'AUTH.SUBTITLE_SIGNUP') | translate }}
+        </p>
+      </div>
+
+      <!-- Google Login -->
+      <button (click)="continueWithGoogle()" class="w-full flex items-center justify-center gap-3 py-2.5 px-4 mb-4 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold border border-slate-300 dark:border-slate-700 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-sm text-sm">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+        </svg>
+        {{ 'AUTH.GOOGLE_BTN' | translate }}
+      </button>
+
+      <!-- Divider -->
+      <div class="relative flex py-4 items-center mb-2">
+        <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+        <span class="flex-shrink-0 mx-4 text-xs text-slate-400 font-medium">{{ 'AUTH.OR_DIVIDER' | translate }}</span>
+        <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+      </div>
+
+      <!-- Forms -->
+      <form (submit)="$event.preventDefault(); submitAuth($event)" class="space-y-4">
+        
+        @if (!isLoginMode()) {
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wide">{{ 'AUTH.NAME' | translate }}</label>
+            <input type="text" required class="w-full px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-aiPurple-400 focus:border-transparent transition-all" />
+          </div>
+        }
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wide">{{ 'AUTH.EMAIL' | translate }}</label>
+          <input type="email" required class="w-full px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-aiPurple-400 focus:border-transparent transition-all" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">{{ 'AUTH.PASSWORD' | translate }}</label>
+            @if (isLoginMode()) {
+              <a href="#" class="text-xs font-bold text-aiPurple-500 hover:text-aiPurple-600 transition-colors">{{ 'AUTH.FORGOT_PASSWORD' | translate }}</a>
+            }
+          </div>
+          <input type="password" required class="w-full px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-aiPurple-400 focus:border-transparent transition-all" />
+        </div>
+
+        <!-- Integrated Onboarding Allergies / Active Restrictions wizard -->
+        @if (!isLoginMode()) {
+          <div class="p-4 mt-2 bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800/80 rounded-2xl">
+            <label class="block text-xs font-extrabold text-slate-800 dark:text-slate-200">{{ 'AUTH.DIETARY_RESTRICTIONS' | translate }}</label>
+            <span class="block text-xs text-slate-500 dark:text-slate-400 mb-3">{{ 'AUTH.SELECT_ACTIVE' | translate }}</span>
+            
+            <div class="flex flex-wrap gap-2">
+              @for (allergen of allergenList(); track allergen.key) {
+                <button 
+                  type="button"
+                  (click)="toggleAllergen($index)"
+                  [class.bg-red-50]="allergen.selected"
+                  [class.dark:bg-red-900/10]="allergen.selected"
+                  [class.text-red-600]="allergen.selected"
+                  [class.dark:text-red-400]="allergen.selected"
+                  [class.border-red-200]="allergen.selected"
+                  [class.dark:border-red-900/30]="allergen.selected"
+                  [class.bg-white]="!allergen.selected"
+                  [class.dark:bg-slate-900]="!allergen.selected"
+                  [class.text-slate-500]="!allergen.selected"
+                  [class.dark:text-slate-400]="!allergen.selected"
+                  [class.border-slate-200]="!allergen.selected"
+                  [class.dark:border-slate-800]="!allergen.selected"
+                  class="px-3 py-1.5 text-xs font-bold uppercase rounded-lg border transition-colors flex items-center gap-1 shadow-sm">
+                  
+                  @if (allergen.selected) {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="w-3.5 h-3.5">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  }
+                  {{ allergen.translationPath | translate }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        <button type="submit" class="w-full py-3 mt-4 bg-aiPurple-500 text-white font-bold rounded-xl hover:bg-aiPurple-600 transition-colors shadow-md text-sm">
+          {{ (isLoginMode() ? 'AUTH.LOGIN_BTN' : 'AUTH.SIGNUP_BTN') | translate }}
+        </button>
+      </form>
+
+      <!-- Switch Account Mode -->
+      <div class="mt-8 text-center text-xs text-slate-500 dark:text-slate-400">
+        {{ (isLoginMode() ? 'AUTH.NO_ACCOUNT' : 'AUTH.HAVE_ACCOUNT') | translate }}
+        <button (click)="toggleMode()" class="font-bold text-aiPurple-500 hover:text-aiPurple-600 ml-1 focus:outline-none transition-colors">
+          {{ (isLoginMode() ? 'AUTH.SIGNUP_BTN' : 'AUTH.LOGIN_BTN') | translate }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

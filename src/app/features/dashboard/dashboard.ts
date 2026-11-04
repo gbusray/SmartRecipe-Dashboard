@@ -1,39 +1,41 @@
-import { Component, signal, WritableSignal, computed } from '@angular/core';
+import { Component, signal, WritableSignal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-
-export interface DietaryProfile {
-  id: string;
-  name: string;
-  restrictions: string[]; // Holds translation keys now!
-}
+import { AuthService } from '../../core/services/auth.service';
 
 export interface Recipe {
   id: string;
-  title: string;          // Holds translation keys now!
+  title: string;         
   type: 'classic' | 'granny' | 'saved'; 
   imageUrl: string;
-  tags: string[];         // Holds translation keys now!
+  tags: string[];        
 }
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, TranslatePipe],
+  imports: [CommonModule, TranslatePipe, RouterModule],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss'
 })
 export class Dashboard {
-  public activeProfile: WritableSignal<DietaryProfile> = signal({
-    id: 'p1',
-    name: 'Gevher Büşra',
-    restrictions: [
-      'ALLERGENS.GLUTEN_FREE', 
-      'ALLERGENS.DAIRY_FREE', 
-      'ALLERGENS.NO_TOMATO', 
-      'ALLERGENS.NO_MINT'
-    ]
+  private router = inject(Router);
+  private authService = inject(AuthService);
+
+  public activeProfile = computed(() => {
+    const user = this.authService.currentUser();
+    
+    // Eğer kullanıcı yüklenmemişse boş döndür (Guard sayesinde pek olmaz ama best practice)
+    if (!user) return { name: 'Misafir', restrictions: [] };
+
+    // Veritabanı anahtarlarını ('gluten_free') çeviri anahtarlarına ('ALLERGENS.GLUTEN_FREE') dönüştürüyoruz
+    const formattedRestrictions = user.activeAllergens.map(key => `ALLERGENS.${key.toUpperCase()}`);
+
+    return {
+      name: user.name,
+      restrictions: formattedRestrictions
+    };
   });
 
   public grannysRecipes: WritableSignal<Recipe[]> = signal([
@@ -80,10 +82,21 @@ export class Dashboard {
     return recipes.filter(recipe => recipe.type === filter);
   });
 
-  constructor(private router: Router) {}
+  public activeCategoryTitle = computed(() => {
+    const filter = this.activeFilter();
+    switch (filter) {
+      case 'granny': return 'DASHBOARD.TITLE_GRANNIES';
+      case 'classic': return 'DASHBOARD.TITLE_CLASSICS';
+      default: return 'DASHBOARD.ALL_RECIPES';
+    }
+  });
 
   public setFilter(filter: 'all' | 'granny' | 'classic'): void {
     this.activeFilter.set(filter);
+  }
+
+  public goToProfile(): void {
+    this.router.navigate(['/profile']);
   }
 
   public tryWithAI(recipe: Recipe): void {
@@ -92,7 +105,7 @@ export class Dashboard {
       queryParams: { 
         recipeId: recipe.id,
         recipeType: recipe.type,
-        autoPromptKey: recipe.title // Let the chat component translate it!
+        autoPromptKey: recipe.title
       } 
     });
   }

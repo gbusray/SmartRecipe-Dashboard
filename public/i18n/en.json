@@ -1,4 +1,11 @@
 {
+  "ALLERGENS": {
+    "GLUTEN_FREE": "Gluten-Free",
+    "DAIRY_FREE": "Dairy-Free",
+    "NO_TOMATO": "No Tomato",
+    "NO_MINT": "No Mint"
+  },
+
   "CHAT": {
     "HEADER_TITLE": "SmartRecipe Assistant",
     "WELCOME_TITLE": "How can I help you today?",
@@ -8,12 +15,10 @@
       "APPLES": "What can I make with apples? 🍏",
       "VEGAN_DINNER": "I need a high-protein vegan dinner 🌱"
     },
-
     "MOCK_AI_RESPONSE": "**Success!** Here is a fantastic recipe for you based on your request. \n\n- Delicious \n- Gluten-Free \n- Safe",
     "INPUT_PLACEHOLDER": "Ask for a recipe or drop an image...",
     "DISCLAIMER": "SmartRecipe can make mistakes. Verify dietary allergens.",
     "DROP_IMAGE": "Drop food image here! 🥗",
-    
     "ARIA": {
       "DISCARD_IMAGE": "Discard selected image",
       "UPLOAD_IMAGE": "Upload image attachment",
@@ -31,18 +36,18 @@
     "DIET_STATUS": "Gluten-Free"
   },
 
-  "ALLERGENS": {
-    "GLUTEN_FREE": "Gluten-Free",
-    "DAIRY_FREE": "Dairy-Free",
-    "NO_TOMATO": "No Tomato",
-    "NO_MINT": "No Mint"
-  },
-
   "RECIPES": {
     "MEATBALLS": "Traditional Swedish Meatballs",
     "BURGER": "Classic Homemade Burger",
     "MATCHA": "Ceremonial Matcha Latte (Almond Milk)",
     "PANCAKES": "Gluten-Free Pancakes",
+    "TRILECE": "Traditional Trileçe (Three Milk Cake)",
+    "INGREDIENTS": {
+      "MILK": "1 Liter Cow's Milk",
+      "FLOUR": "2 Cups Wheat Flour",
+      "SUGAR": "1 Cup White Sugar"
+    },
+
     "TAGS": {
       "LEGACY": "Legacy",
       "CONTAINS_DAIRY": "Contains Dairy",
@@ -60,7 +65,9 @@
     "ACTIVE_PROFILE": "Active Restrictions",
     "EDIT": "Edit",
     "SAVED_VAULT": "Saved Safe Recipes",
-    "GRANNYS_CATALOG": "Grannies Recipes & Classics",
+    "ALL_RECIPES": "All Recipes",
+    "TITLE_GRANNIES": "Grannies Recipes",
+    "TITLE_CLASSICS": "Classic Recipes",
     "TRY_WITH_AI": "Adapt with AI",
     "FILTERS": {
       "ALL": "All",
@@ -68,20 +75,43 @@
       "CLASSICS": "Classics"
     }
   },
-  
-  "RECIPES": {
-    "TRILECE": "Traditional Trileçe (Three Milk Cake)",
-    "INGREDIENTS": {
-      "MILK": "1 Liter Cow's Milk",
-      "FLOUR": "2 Cups Wheat Flour",
-      "SUGAR": "1 Cup White Sugar"
-    }
-  },
+
   "RECIPE_DETAIL": {
     "BACK": "Back to Dashboard",
     "INGREDIENTS": "Ingredients",
     "WARNING_TITLE": "Dietary Conflict Detected",
     "WARNING_DESC": "This recipe contains milk and gluten, which conflict with your active profile."
+  },
+  
+  "AUTH": {
+    "WELCOME_BACK": "Welcome back",
+    "CREATE_ACCOUNT": "Create an account",
+    "SUBTITLE_LOGIN": "Enter your details to access your dietary dashboard.",
+    "SUBTITLE_SIGNUP": "Join SmartRecipe to get AI-powered safe recipes.",
+    "EMAIL": "Email address",
+    "PASSWORD": "Password",
+    "NAME": "Full Name",
+    "FORGOT_PASSWORD": "Forgot password?",
+    "LOGIN_BTN": "Sign in",
+    "SIGNUP_BTN": "Sign up",
+    "GOOGLE_BTN": "Continue with Google",
+    "OR_DIVIDER": "Or continue with",
+    "NO_ACCOUNT": "Don't have an account?",
+    "HAVE_ACCOUNT": "Already have an account?",
+    "DIETARY_RESTRICTIONS": "Dietary Restrictions (Optional)",
+    "SELECT_ACTIVE": "Select your active allergens:"
+  }, 
+
+  "PROFILE": {
+    "TITLE": "Profile & Settings",
+    "PERSONAL_INFO": "Personal Information",
+    "NAME": "Full Name",
+    "EMAIL": "Email Address",
+    "DIETARY_PREFS": "Dietary Restrictions",
+    "DIETARY_SUBTITLE": "AI will adapt all recipes to be safe based on your active selections here.",
+    "SAVE_BTN": "Save Changes",
+    "LOGOUT_BTN": "Log Out",
+    "SUCCESS_MSG": "Profile updated successfully! ✨"
   }
 
 }
