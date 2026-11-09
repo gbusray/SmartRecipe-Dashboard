@@ -16,5 +16,9 @@ export const routes: Routes = [
 
   //Protected Routes
   { path: 'chat', component: Chat, canActivate: [authGuard] },
-  { path: 'profile', component: Profile, canActivate: [authGuard] }
+  { path: 'profile', component: Profile, canActivate: [authGuard] },
+
+  // If no routes matches, routes forward it to Dashboard (404 Fallback)
+  { path: '**', redirectTo: 'dashboard' }
+
 ];

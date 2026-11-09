@@ -61,7 +61,7 @@ export class Sidebar implements OnInit {
 
   // Theme toggle logic for perfect UX.
   public toggleTheme(): void {
-    this.isDarkMode.update(current => !current);
+    this.isDarkMode.update(mode => !mode);
     if (this.isDarkMode()) {
       document.documentElement.classList.add('dark');
     } else {

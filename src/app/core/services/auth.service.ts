@@ -1,4 +1,4 @@
-import { Injectable, signal, WritableSignal } from '@angular/core';
+import { effect, Injectable, signal, WritableSignal } from '@angular/core';
 
 export interface UserProfile {
   name: string;
@@ -7,18 +7,29 @@ export interface UserProfile {
 }
 
 @Injectable({
-  providedIn: 'root' // Bu sayede tüm uygulama bu servise ulaşabilir!
+  providedIn: 'root'
 })
-export class AuthService {
-  // Başlangıçta kimse giriş yapmamış durumda
+export class AuthService { 
   public isLoggedIn: WritableSignal<boolean> = signal(false);
-  
-  // Giriş yapıldığında senin o şık profilin buraya yüklenecek
-  public currentUser: WritableSignal<UserProfile | null> = signal(null);
+   public currentUser: WritableSignal<UserProfile | null> = signal(null);
 
-  constructor() {}
+  constructor() {
+    const storedUser = localStorage.getItem('smartrecipe_user');
+    if (storedUser) {
+      this.currentUser.set(JSON.parse(storedUser));
+      this.isLoggedIn.set(true);
+  }
 
-  // Sisteme giriş yapmamızı sağlayan sahte (mock) fonksiyon
+  effect(() => {
+      const user = this.currentUser();
+      if (user) {
+        localStorage.setItem('smartrecipe_user', JSON.stringify(user));
+      } else {
+        localStorage.removeItem('smartrecipe_user');
+      }
+    });
+  }
+
   public login(selectedAllergens: string[] = []): void {
     this.isLoggedIn.set(true);
     this.currentUser.set({
@@ -28,9 +39,9 @@ export class AuthService {
     });
   }
 
-  // Çıkış yapma fonksiyonu (Profil sayfasında kullanacağız)
   public logout(): void {
     this.isLoggedIn.set(false);
     this.currentUser.set(null);
+    // LocalStorage temizleme işini yukarıdaki effect() otomatik halledecek!
   }
 }
