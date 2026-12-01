@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, WritableSignal } from '@angular/core';
+import { Component, effect, OnInit, signal, WritableSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -29,23 +29,26 @@ export class Profile implements OnInit {
     { key: 'no_mint',     translationPath: 'ALLERGENS.NO_MINT',     selected: false }
   ]);
 
-  constructor(private router: Router, private authService: AuthService) {}
+  constructor(private router: Router, private authService: AuthService) {
+  // Sync form fields and allergen toggles whenever backend/service user updates
+    effect(() => {
+      const user = this.authService.currentUser();
+      if (user) {
+        this.userName.set(user.name);
+        this.userEmail.set(user.email);
+
+        this.allergenList.update((list) =>
+          list.map((allergen) => ({
+            ...allergen,
+            selected: user.activeAllergens.includes(allergen.key),
+          }))
+        );
+      }
+    });
+  }
 
   public ngOnInit(): void {
-    // Sayfa açıldığında kullanıcının güncel verisini servisten çekiyoruz
-    const user = this.authService.currentUser();
-    if (user) {
-      this.userName.set(user.name);
-      this.userEmail.set(user.email);
-
-      // Kullanıcının kayıtlı alerjenlerini bulup 'selected' statüsünü aktif ediyoruz
-      this.allergenList.update(list => 
-        list.map(allergen => ({
-          ...allergen,
-          selected: user.activeAllergens.includes(allergen.key)
-        }))
-      );
-    }
+    this.authService.syncProfileFromBackend();
   }
 
   public goBack(): void {
@@ -60,7 +63,6 @@ export class Profile implements OnInit {
     });
   }
 
-  // Template'den gelen input değerlerini yakalamak için (Forms Module kullanmadan hafif çözüm)
   public updateName(event: Event): void {
     this.userName.set((event.target as HTMLInputElement).value);
   }
@@ -74,14 +76,14 @@ export class Profile implements OnInit {
       .filter(a => a.selected)
       .map(a => a.key);
 
-    // Servisteki global state'i güncelliyoruz ki Dashboard da anında değişsin!
+    // Update immediate UI state and persist allergen selection to PostgreSQL
     this.authService.currentUser.set({
       name: this.userName(),
       email: this.userEmail(),
       activeAllergens: chosenAllergens
     });
-
-    // Başarı mesajını gösterip 3 saniye sonra gizliyoruz
+    this.authService.updateActiveAllergens(chosenAllergens);
+    
     this.showSuccess.set(true);
     setTimeout(() => this.showSuccess.set(false), 3000);
   }

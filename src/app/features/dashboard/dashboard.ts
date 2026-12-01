@@ -1,8 +1,9 @@
-import { Component, signal, WritableSignal, computed, inject } from '@angular/core';
+import { Component, OnInit, signal, WritableSignal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../core/services/auth.service';
+import { ApiService } from '../../core/services/api.service';
 
 export interface Recipe {
   id: string;
@@ -19,9 +20,10 @@ export interface Recipe {
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss'
 })
-export class Dashboard {
+export class Dashboard implements OnInit {
   private router = inject(Router);
   private authService = inject(AuthService);
+  private apiService = inject(ApiService);
 
   public activeProfile = computed(() => {
     const user = this.authService.currentUser();
@@ -38,39 +40,8 @@ export class Dashboard {
     };
   });
 
-  public grannysRecipes: WritableSignal<Recipe[]> = signal([
-    {
-      id: 'legacy_sw_meatballs_001',
-      title: 'RECIPES.MEATBALLS',
-      type: 'granny',
-      imageUrl: 'https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&q=80&w=800',
-      tags: ['RECIPES.TAGS.LEGACY', 'RECIPES.TAGS.CONTAINS_DAIRY', 'RECIPES.TAGS.CONTAINS_GLUTEN']
-    },
-    {
-      id: 'classic_burger_002',
-      title: 'RECIPES.BURGER',
-      type: 'classic',
-      imageUrl: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=800',
-      tags: ['RECIPES.TAGS.CLASSIC', 'RECIPES.TAGS.HIGH_PROTEIN']
-    }
-  ]);
-
-  public savedRecipes: WritableSignal<Recipe[]> = signal([
-    {
-      id: 's1',
-      title: 'RECIPES.MATCHA',
-      type: 'saved',
-      imageUrl: 'https://images.unsplash.com/photo-1536514072410-5019a3c69182?auto=format&fit=crop&q=80&w=800',
-      tags: ['ALLERGENS.DAIRY_FREE', 'RECIPES.TAGS.BEVERAGE']
-    },
-    {
-      id: 's2',
-      title: 'RECIPES.PANCAKES',
-      type: 'saved',
-      imageUrl: 'https://images.unsplash.com/photo-1528207776546-384cb1119671?auto=format&fit=crop&q=80&w=800',
-      tags: ['ALLERGENS.GLUTEN_FREE', 'RECIPES.TAGS.BREAKFAST']
-    }
-  ]);
+  public grannysRecipes: WritableSignal<Recipe[]> = signal([]);
+  public savedRecipes: WritableSignal<Recipe[]> = signal([]);
 
   public activeFilter: WritableSignal<'all' | 'granny' | 'classic'> = signal('all');
 
@@ -90,6 +61,48 @@ export class Dashboard {
       default: return 'DASHBOARD.ALL_RECIPES';
     }
   });
+
+  ngOnInit(): void {
+    this.authService.syncProfileFromBackend();
+    this.loadCatalogRecipes();
+    this.loadSavedRecipes();
+  }
+
+  private loadCatalogRecipes(): void {
+    this.apiService.getRecipes().subscribe({
+      next: (recipes) => {
+        const mapped: Recipe[] = recipes.map((item) => ({
+          id: item.id,
+          title: item.titleKey,
+          type: item.recipeType,
+          imageUrl: item.imageUrl,
+          tags: item.tagKeys,
+        }));
+        this.grannysRecipes.set(mapped);
+      },
+      error: (err) => {
+        console.error('Failed to load catalog recipes from FastAPI:', err);
+      },
+    });
+  }
+
+  private loadSavedRecipes(): void {
+    this.apiService.getSavedRecipes().subscribe({
+      next: (saved) => {
+        const mapped: Recipe[] = saved.map((item) => ({
+          id: item.id,
+          title: item.title,
+          type: 'saved',
+          imageUrl: item.imageUrl,
+          tags: item.tagKeys,
+        }));
+        this.savedRecipes.set(mapped);
+      },
+      error: (err) => {
+        console.error('Failed to load saved recipes from FastAPI:', err);
+      },
+    });
+  }
 
   public setFilter(filter: 'all' | 'granny' | 'classic'): void {
     this.activeFilter.set(filter);

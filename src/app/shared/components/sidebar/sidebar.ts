@@ -1,7 +1,8 @@
-import { Component, signal, WritableSignal, OnInit } from '@angular/core';
+import { Component, signal, WritableSignal, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router'; 
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
+import { ChatSessionStateService } from '../../../core/services/chat-session.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -12,30 +13,25 @@ import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 })
 
 export class Sidebar implements OnInit {
+  private readonly router = inject(Router);
+  public readonly translate = inject(TranslateService);
+  private readonly chatSessionState = inject(ChatSessionStateService);
+
   // Controls the accordion state of the Smart Assistant menu.
   public isChatExpanded: WritableSignal<boolean> = signal(true);
   
   // Manages the off-canvas drawer visibility on mobile viewports.
   public isMobileMenuOpen: WritableSignal<boolean> = signal(false);
 
-  // Mocks initial history payload; to be replaced by backend integration.
-  public chatHistory = signal([
-    { id: 'chat-1', title: 'Gluten-Free Pancakes...' },
-    { id: 'chat-2', title: 'Almond Milk Matcha...' },
-    { id: 'chat-3', title: 'Swedish Meatballs...' }
-  ]);
+  // Live chat session history synced with PostgreSQL.
+  public readonly chatHistory = this.chatSessionState.sessions;
+  public readonly activeSessionId = this.chatSessionState.activeSessionId;
 
   // Syncs internal theme state with the DOM documentElement.
   public isDarkMode: WritableSignal<boolean> = signal(false);
 
   // Tracks the active language for the sidebar UI.
   public currentLang: WritableSignal<string> = signal('en');
-
-  // Injects Angular Router and ngx-translate service for localization.
-  constructor(
-    private router: Router,
-    public translate: TranslateService
-  ) {}
 
   public ngOnInit(): void {
     // Check initial theme state on load
@@ -45,6 +41,23 @@ export class Sidebar implements OnInit {
     const activeLang = this.translate.currentLang() || 'en';
     this.translate.use(activeLang);
     this.currentLang.set(activeLang);
+
+    // Fetch live chat history from backend
+    this.chatSessionState.loadSessions();
+  }
+
+  // Starts a clean new chat session and navigates to /chat.
+  public openNewChat(): void {
+    this.chatSessionState.startNewChat();
+    this.router.navigate(['/chat']);
+    this.closeMobileMenu();
+  }
+
+  // Opens an existing chat session from history.
+  public openHistoryChat(sessionId: string): void {
+    this.chatSessionState.selectSession(sessionId);
+    this.router.navigate(['/chat'], { queryParams: { sessionId } });
+    this.closeMobileMenu();
   }
 
   // Toggles the Smart Assistant menu open/closed.
@@ -52,11 +65,13 @@ export class Sidebar implements OnInit {
     // Toggle the visual accordion
     this.isChatExpanded.update(val => !val);
     
+    /*
     // Automatically route the user to a fresh new chat session
     this.router.navigate(['/chat']);
     
     // Enhance mobile UX by closing the off-canvas drawer automatically
     this.closeMobileMenu();
+    */
   }
 
   // Theme toggle logic for perfect UX.
