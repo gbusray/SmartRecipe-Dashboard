@@ -8,6 +8,17 @@ import { MessageList, ChatMessage } from './components/message-list/message-list
 import { ApiService, ChatMessageDto } from '../../core/services/api.service';
 import { ChatSessionStateService } from '../../core/services/chat-session.service';
 
+export interface CnnPredictionMetadata {
+  predictedClass?: string;
+  confidence?: number;
+  topPredictions?: { label: string; confidence: number }[];
+  model?: string;
+}
+
+export interface ExtendedChatMessage extends ChatMessage {
+  cnnMetadata?: CnnPredictionMetadata | null;
+}
+
 @Component({
   selector: 'app-chat',
   standalone: true,
@@ -22,7 +33,7 @@ export class Chat implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly chatSessionState = inject(ChatSessionStateService);
   
-  public messages: WritableSignal<ChatMessage[]> = signal([]);
+  public messages: WritableSignal<ExtendedChatMessage[]> = signal([]);
   public isTyping: WritableSignal<boolean> = signal(false);
   public readonly activeSessionId = this.chatSessionState.activeSessionId;
 
@@ -73,11 +84,13 @@ export class Chat implements OnInit {
     });
   }
 
-  private mapDtoToChatMessage(dto: ChatMessageDto): ChatMessage {
+  private mapDtoToChatMessage(dto: ChatMessageDto): ExtendedChatMessage {
+    const rawMeta = (dto as unknown as { cnnMetadata?: CnnPredictionMetadata | null }).cnnMetadata;
     return {
       sender: dto.sender,
       text: dto.messageText,
       imageUrl: dto.imageUrl ?? undefined,
+      cnnMetadata: rawMeta ?? null
     };
   }
 
@@ -97,6 +110,17 @@ export class Chat implements OnInit {
           this.messages.set([]);
         }
       },
+    });
+  }
+
+  private syncMessagesFromBackend(sessionId: string): void {
+    this.apiService.getChatSessionDetail(sessionId).subscribe({
+      next: (detail) => {
+        this.isTyping.set(false);
+        const mapped = detail.messages.map((m) => this.mapDtoToChatMessage(m));
+        this.messages.set(mapped);
+      },
+      error: (err) => this.handleSendError(err),
     });
   }
 
@@ -123,15 +147,18 @@ export class Chat implements OnInit {
     const existingSessionId = this.activeSessionId();
     const sessionTitle =
       payload.text.trim().slice(0, 48) ||
-      (this.translate.currentLang() === 'tr' ? 'Yeni Tarif Sohbeti' : 'New Recipe Chat');
+      (this.translate.currentLang() === 'tr' ? 'Yeni Sohbet' : 'New Chat');
 
     if (!existingSessionId) {
+      let createdSessionId = '';
       this.apiService
         .createChatSession(sessionTitle, context?.id)
         .pipe(
           switchMap((createdSession) => {
+            createdSessionId = createdSession.id;
             // Update sidebar history immediately with the newly created session
             this.chatSessionState.upsertSession(createdSession);
+            this.chatSessionState.selectSession(createdSession.id);
             return this.apiService.addChatMessage(createdSession.id, {
               sender: 'user',
               messageText: payload.text,
@@ -141,7 +168,7 @@ export class Chat implements OnInit {
           })
         )
         .subscribe({
-          next: () => this.persistAndShowAiReply(),
+          next: () => this.syncMessagesFromBackend(createdSessionId),
           error: (err) => this.handleSendError(err),
         });
       return;
@@ -155,37 +182,11 @@ export class Chat implements OnInit {
         hiddenContext: hiddenContextPayload,
       })
       .subscribe({
-        next: () => this.persistAndShowAiReply(),
+        next: () => this.syncMessagesFromBackend(existingSessionId),
         error: (err) => this.handleSendError(err),
       });
   }
 
-  private persistAndShowAiReply(): void {
-    const sessionId = this.activeSessionId();
-    const aiResponse = this.translate.instant('CHAT.MOCK_AI_RESPONSE');
-
-    if (sessionId) {
-      this.apiService
-        .addChatMessage(sessionId, {
-          sender: 'ai',
-          messageText: aiResponse,
-        })
-        .subscribe({
-          next: () => {
-            this.isTyping.set(false);
-            this.messages.update((msgs) => [...msgs, { sender: 'ai', text: aiResponse }]);
-          },
-          error: (err) => {
-            console.error('Failed to persist AI reply:', err);
-            this.isTyping.set(false);
-            this.messages.update((msgs) => [...msgs, { sender: 'ai', text: aiResponse }]);
-          },
-        });
-    } else {
-      this.isTyping.set(false);
-      this.messages.update((msgs) => [...msgs, { sender: 'ai', text: aiResponse }]);
-    }
-  }
 
   private handleSendError(err: unknown): void {
     console.error('Failed to send chat message to backend:', err);
