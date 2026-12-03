@@ -23,9 +23,13 @@
           </button>
         </div>
         <div class="flex flex-wrap gap-2">
-          @for (restriction of activeProfile().restrictions; track $index) {
+          @for (restriction of activeProfile().restrictions; track restriction.code) {
             <span class="px-3 py-1 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-xs font-bold uppercase tracking-wider rounded-lg border border-red-100 dark:border-red-800/30">
-              {{ restriction | translate }}
+              @if (restriction.isTranslated) {
+                {{ restriction.displayText | translate }}
+              } @else {
+                {{ restriction.displayText }}
+              }
             </span>
           }
         </div>

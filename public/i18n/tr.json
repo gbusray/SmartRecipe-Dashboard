@@ -1,9 +1,69 @@
 {
   "ALLERGENS": {
-    "GLUTEN_FREE": "Glütensiz",
-    "DAIRY_FREE": "Süt Ürünü İçermez",
-    "NO_TOMATO": "Domates İçermez",
-    "NO_MINT": "Nane İçermez"
+    "GLUTEN_FREE": "Gluten Yok",
+    "DAIRY_FREE": "Süt Ürünü Yok",
+    "NO_TOMATO": "Domates Yok",
+    "NO_MINT": "Nane Yok",
+
+    "NO_COW_MILK": "İnek Sütü Yok (ve Süt Ürünleri)",
+    "NO_GOAT_SHEEP_MILK": "Keçi ve Koyun Sütü Yok",
+    "NO_EGG": "Yumurta Yok (Özellikle Yumurta Akı)",
+    "NO_RED_MEAT": "Kırmızı Et Yok (Sığır, Kuzu, Domuz)",
+    "NO_POULTRY": "Kümes Hayvanları Eti Yok (Tavuk, Hindi)",
+    "NO_ANIMAL_GELATIN": "Hayvansal Jelatin Yok",
+
+    "NO_PEANUT": "Yer Fıstığı Yok",
+    "NO_HAZELNUT": "Fındık Yok",
+    "NO_WALNUT": "Ceviz Yok",
+    "NO_ALMOND": "Badem Yok",
+    "NO_CASHEW": "Kaju Yok",
+    "NO_PISTACHIO": "Antep Fıstığı Yok",
+    "NO_PECAN": "Pekan Cevizi Yok",
+    "NO_BRAZIL_NUT": "Brezilya Cevizi Yok",
+    "NO_MACADAMIA": "Makadamya Fındığı Yok",
+    "NO_PINE_NUT": "Çam Fıstığı Yok",
+    "NO_CHESTNUT": "Kestane Yok",
+    "NO_COCONUT": "Hindistan Cevizi Yok",
+
+    "NO_WHEAT_GLUTEN": "Buğday Yok (ve Gluten)",
+    "NO_BARLEY": "Arpa Yok",
+    "NO_RYE": "Çavdar Yok",
+    "NO_OAT": "Yulaf Yok",
+    "NO_CORN": "Mısır Yok",
+    "NO_BUCKWHEAT": "Karabuğday Yok",
+    "NO_SOY": "Soya Fasulyesi Yok",
+    "NO_LUPIN": "Acı Bakla (Lupin) Yok",
+    "NO_CHICKPEA": "Nohut Yok",
+    "NO_LENTIL": "Mercimek Yok",
+    "NO_PEA": "Bezelye Yok",
+
+    "NO_FISH": "Balık Yok (Somon, Ton Balığı, Morina vb.)",
+    "NO_CRUSTACEANS": "Kabuklu Deniz Ürünleri Yok (Karides, Yengeç, Istakoz)",
+    "NO_MOLLUSKS": "Yumuşakçalar Yok (Midye, İstiridye, Kalamar, Ahtapot)",
+
+    "NO_SESAME": "Susam Yok",
+    "NO_MUSTARD_SEED": "Hardal Tohumu Yok",
+    "NO_SUNFLOWER_SEED": "Ay Çekirdeği Yok",
+    "NO_PUMPKIN_SEED": "Kabak Çekirdeği Yok",
+    "NO_POPPY_SEED": "Haşhaş Tohumu Yok",
+    "NO_FLAXSEED": "Keten Tohumu Yok",
+
+    "NO_STRAWBERRY": "Çilek Yok",
+    "NO_KIWI": "Kivi Yok",
+    "NO_PEACH": "Şeftali Yok (ve Nektarin)",
+    "NO_APPLE": "Elma Yok",
+    "NO_BANANA": "Muz Yok",
+    "NO_AVOCADO": "Avokado Yok",
+    "NO_MANGO": "Mango Yok",
+    "NO_CITRUS": "Turunçgiller Yok (Portakal, Limon, Greyfurt)",
+    "NO_CRANBERRY": "Turna Yemişi Yok",
+
+    "NO_CELERY": "Kereviz Yok",
+    "NO_ALLIUM": "Sarımsak Yok (ve Soğan Grubu)",
+    "NO_SULFITES": "Kükürt Dioksit ve Sülfitler Yok",
+    "NO_TURMERIC": "Zerdeçal Yok",
+
+    "OTHER": "Diğer (Özel Etiket)"
   },
 
   "CHAT": {

@@ -52,6 +52,12 @@ export interface ChatSessionDetailDto extends ChatSessionDto {
   messages: ChatMessageDto[];
 }
 
+export interface DietaryRestrictionDto {
+  code: string;
+  i18nKey: string;
+  description: string | null;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -68,6 +74,16 @@ export class ApiService {
   updateRestrictions(activeAllergens: string[]): Observable<UserProfileDto> {
     return this.http.put<UserProfileDto>(`${this.baseUrl}/profile/restrictions`, {
       activeAllergens,
+    });
+  }
+
+  getDietaryRestrictions(): Observable<DietaryRestrictionDto[]> {
+    return this.http.get<DietaryRestrictionDto[]>(`${this.baseUrl}/dietary-restrictions`);
+  }
+
+  addCustomRestriction(label: string): Observable<DietaryRestrictionDto> {
+    return this.http.post<DietaryRestrictionDto>(`${this.baseUrl}/profile/restrictions/custom`, {
+      label,
     });
   }
 

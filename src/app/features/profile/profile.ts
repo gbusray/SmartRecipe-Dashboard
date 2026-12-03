@@ -1,12 +1,14 @@
-import { Component, effect, OnInit, signal, WritableSignal } from '@angular/core';
+import { Component, effect, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ApiService, DietaryRestrictionDto } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 
 export interface ProfileAllergen {
   key: string;
   translationPath: string;
+  fallbackLabel: string;
   selected: boolean;
 }
 
@@ -16,39 +18,58 @@ export interface ProfileAllergen {
   imports: [CommonModule, TranslatePipe],
   templateUrl: './profile.html'
 })
+
 export class Profile implements OnInit {
+  private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
+  private readonly apiService = inject(ApiService);
+  private readonly translate = inject(TranslateService);
+
   public userName = signal('');
   public userEmail = signal('');
   public showSuccess = signal(false);
+  public customTagInput = signal('');
+  public customTagStatus = signal<string | null>(null);
+  public isAddingCustomTag = signal(false);
 
-  // Global alerjen sözlüğümüze bağlı, veri tabanı dostu yapı
-  public allergenList: WritableSignal<ProfileAllergen[]> = signal([
-    { key: 'gluten_free', translationPath: 'ALLERGENS.GLUTEN_FREE', selected: false },
-    { key: 'dairy_free',  translationPath: 'ALLERGENS.DAIRY_FREE',  selected: false },
-    { key: 'no_tomato',   translationPath: 'ALLERGENS.NO_TOMATO',   selected: false },
-    { key: 'no_mint',     translationPath: 'ALLERGENS.NO_MINT',     selected: false }
-  ]);
+  public allergenList: WritableSignal<ProfileAllergen[]> = signal([]);
 
-  constructor(private router: Router, private authService: AuthService) {
+  constructor() {
   // Sync form fields and allergen toggles whenever backend/service user updates
     effect(() => {
       const user = this.authService.currentUser();
       if (user) {
         this.userName.set(user.name);
         this.userEmail.set(user.email);
-
-        this.allergenList.update((list) =>
-          list.map((allergen) => ({
-            ...allergen,
-            selected: user.activeAllergens.includes(allergen.key),
-          }))
-        );
+        this.syncSelectedAllergens(user.activeAllergens);
       }
     });
   }
 
   public ngOnInit(): void {
-    this.authService.syncProfileFromBackend();
+    this.loadRestrictionsAndProfile();
+  }
+
+  public isOtherItem(allergen: ProfileAllergen): boolean {
+    return (
+      allergen.key.toUpperCase() === 'other' ||
+      allergen.translationPath === 'ALLERGENS.OTHER'
+    );
+  }
+
+  public isOtherSelected(): boolean {
+    return this.allergenList().some((item) => this.isOtherItem(item) && item.selected);
+  }
+
+  public getAllergenLabel(allergen: ProfileAllergen): string {
+    if (allergen.key.startsWith('custom_')) {
+      return allergen.fallbackLabel;
+    }
+    const translated = this.translate.instant(allergen.translationPath);
+    if (translated && translated !== allergen.translationPath) {
+      return translated;
+    }
+    return allergen.fallbackLabel || allergen.key;
   }
 
   public goBack(): void {
@@ -56,10 +77,78 @@ export class Profile implements OnInit {
   }
 
   public toggleAllergen(index: number): void {
-    this.allergenList.update(list => {
+    this.allergenList.update((list) => {
       const updated = [...list];
-      updated[index] = { ...updated[index], selected: !updated[index].selected };
+      const current = updated[index];
+      if (!current) {
+        return list;
+      }
+      updated[index] = { ...current, selected: !current.selected };
       return updated;
+    });
+  }
+
+  public updateCustomTagInput(event: Event): void {
+    this.customTagInput.set((event.target as HTMLInputElement).value);
+  }
+
+  public addCustomTag(): void {
+    const rawLabel = this.customTagInput().trim();
+    if (!rawLabel || this.isAddingCustomTag()) {
+      return;
+    }
+
+    this.isAddingCustomTag.set(true);
+    this.customTagStatus.set(null)
+
+    this.apiService.addCustomRestriction(rawLabel).subscribe({
+      next: (created: DietaryRestrictionDto) => {
+        const currentSelectedCodes = this.allergenList()
+          .filter((a) => a.selected && !this.isOtherItem(a))
+          .map((a) => a.key);
+
+        const nextSelectedCodes = Array.from(new Set([...currentSelectedCodes, created.code]));
+
+        this.apiService.updateRestrictions(nextSelectedCodes).subscribe({
+          next: (updatedProfile) => {
+            this.authService.currentUser.set(updatedProfile);
+
+            const mapped = this.mapDtoToAllergen(created, true);
+            this.allergenList.update((list) => {
+              const exists = list.some((item) => item.key === mapped.key);
+              const baseList = exists
+                ? list.map((item) =>
+                    item.key === mapped.key ? { ...item, selected: true } : item
+                  )
+                : [...list, mapped];
+
+              return baseList.map((item) => ({
+                ...item,
+                selected: this.isOtherItem(item)
+                  ? item.selected
+                  : updatedProfile.activeAllergens.includes(item.key),
+              }));
+            });
+
+            this.customTagInput.set('');
+            this.isAddingCustomTag.set(false);
+            this.customTagStatus.set(
+              `"${created.description || rawLabel}" etiketi eklendi ve kaydedildi.`
+            );
+            setTimeout(() => this.customTagStatus.set(null), 3000);
+          },
+          error: (err) => {
+            console.error('Failed to persist custom tag to user profile:', err);
+            this.isAddingCustomTag.set(false);
+            this.customTagStatus.set('Etiket oluşturuldu ama profile kaydedilirken hata oluştu.');
+          },
+        });
+      },
+      error: (err) => {
+        console.error('Failed to add custom restriction tag:', err);
+        this.isAddingCustomTag.set(false);
+        this.customTagStatus.set('Etiket eklenirken hata oluştu.');
+      },
     });
   }
 
@@ -73,23 +162,70 @@ export class Profile implements OnInit {
 
   public saveProfile(): void {
     const chosenAllergens = this.allergenList()
-      .filter(a => a.selected)
+      .filter((a) => a.selected && !this.isOtherItem(a))
       .map(a => a.key);
-
-    // Update immediate UI state and persist allergen selection to PostgreSQL
-    this.authService.currentUser.set({
-      name: this.userName(),
-      email: this.userEmail(),
-      activeAllergens: chosenAllergens
-    });
-    this.authService.updateActiveAllergens(chosenAllergens);
     
-    this.showSuccess.set(true);
-    setTimeout(() => this.showSuccess.set(false), 3000);
+    this.apiService.updateRestrictions(chosenAllergens).subscribe({
+      next: (updatedProfile) => {
+        this.authService.currentUser.set({
+          name: this.userName() || updatedProfile.name,
+          email: this.userEmail() || updatedProfile.email,
+          activeAllergens: updatedProfile.activeAllergens,
+        });
+        this.showSuccess.set(true);
+        setTimeout(() => this.showSuccess.set(false), 3000);
+      },
+      error: (err) => console.error('Failed to save profile restrictions:', err),
+    });
   }
 
   public logout(): void {
     this.authService.logout();
     this.router.navigate(['/auth']);
+  }
+
+  private loadRestrictionsAndProfile(): void {
+    this.apiService.getDietaryRestrictions().subscribe({
+      next: (items) => {
+        this.apiService.getProfile().subscribe({
+          next: (profile) => {
+            this.authService.currentUser.set(profile);
+            const mapped = items.map((dto) =>
+              this.mapDtoToAllergen(dto, profile.activeAllergens.includes(dto.code))
+            );
+            this.allergenList.set(mapped);
+          },
+          error: () => {
+            const fallbackCodes = this.authService.currentUser()?.activeAllergens ?? [];
+            this.allergenList.set(
+              items.map((dto) =>
+                this.mapDtoToAllergen(dto, fallbackCodes.includes(dto.code))
+              )
+            );
+          },
+        });
+      },
+      error: (err) => console.error('Failed to load dietary restrictions:', err),
+    });
+  }
+
+  private syncSelectedAllergens(activeCodes: string[]): void {
+    this.allergenList.update((list) =>
+      list.map((allergen) => ({
+        ...allergen,
+        selected: this.isOtherItem(allergen)
+          ? allergen.selected
+          : activeCodes.includes(allergen.key),
+      }))
+    );
+  }
+
+  private mapDtoToAllergen(dto: DietaryRestrictionDto, selected: boolean): ProfileAllergen {
+    return {
+      key: dto.code,
+      translationPath: dto.i18nKey,
+      fallbackLabel: dto.description || dto.code,
+      selected,
+    };
   }
 }

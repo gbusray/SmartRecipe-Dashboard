@@ -13,6 +13,12 @@ export interface Recipe {
   tags: string[];        
 }
 
+export interface ActiveRestrictionBadge {
+  code: string;
+  displayText: string;
+  isTranslated: boolean;
+}
+
 @Component({
   selector: 'app-dashboard',
   standalone: true,
@@ -29,11 +35,28 @@ export class Dashboard implements OnInit {
     const user = this.authService.currentUser();
     
     // Eğer kullanıcı yüklenmemişse boş döndür (Guard sayesinde pek olmaz ama best practice)
-    if (!user) return { name: 'Misafir', restrictions: [] };
-
+    if (!user) {
+      return { name: 'Misafir', restrictions: [] as ActiveRestrictionBadge[]};
+    }
     // Veritabanı anahtarlarını ('gluten_free') çeviri anahtarlarına ('ALLERGENS.GLUTEN_FREE') dönüştürüyoruz
-    const formattedRestrictions = user.activeAllergens.map(key => `ALLERGENS.${key.toUpperCase()}`);
+    const formattedRestrictions: ActiveRestrictionBadge[] = user.activeAllergens.map((key) => {
+      const normalized = key.trim().toLowerCase();
 
+      if (normalized.startsWith('custom_')) {
+        const cleanedLabel = normalized.replace(/^custom_/, '').replace(/_/g, ' ');
+        return {
+          code: key,
+          displayText: cleanedLabel, // İstersen `custom: ${cleanedLabel}` yapabilirsin
+          isTranslated: false,
+        };
+      }
+
+      return {
+        code: key,
+        displayText: `ALLERGENS.${normalized.toUpperCase()}`,
+        isTranslated: true,
+      };
+    });
     return {
       name: user.name,
       restrictions: formattedRestrictions

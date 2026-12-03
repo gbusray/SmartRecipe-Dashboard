@@ -1,9 +1,69 @@
 {
   "ALLERGENS": {
-    "GLUTEN_FREE": "Gluten-Free",
-    "DAIRY_FREE": "Dairy-Free",
+    "GLUTEN_FREE": "No Gluten",
+    "DAIRY_FREE": "No Dairy",
     "NO_TOMATO": "No Tomato",
-    "NO_MINT": "No Mint"
+    "NO_MINT": "No Mint",
+
+    "NO_COW_MILK": "No Cow Milk (and Dairy)",
+    "NO_GOAT_SHEEP_MILK": "No Goat & Sheep Milk",
+    "NO_EGG": "No Egg (Especially Egg White)",
+    "NO_RED_MEAT": "No Red Meat (Beef, Lamb, Pork)",
+    "NO_POULTRY": "No Poultry (Chicken, Turkey)",
+    "NO_ANIMAL_GELATIN": "No Animal Gelatin",
+
+    "NO_PEANUT": "No Peanut",
+    "NO_HAZELNUT": "No Hazelnut",
+    "NO_WALNUT": "No Walnut",
+    "NO_ALMOND": "No Almond",
+    "NO_CASHEW": "No Cashew",
+    "NO_PISTACHIO": "No Pistachio",
+    "NO_PECAN": "No Pecan",
+    "NO_BRAZIL_NUT": "No Brazil Nut",
+    "NO_MACADAMIA": "No Macadamia Nut",
+    "NO_PINE_NUT": "No Pine Nut",
+    "NO_CHESTNUT": "No Chestnut",
+    "NO_COCONUT": "No Coconut",
+
+    "NO_WHEAT_GLUTEN": "No Wheat (and Gluten)",
+    "NO_BARLEY": "No Barley",
+    "NO_RYE": "No Rye",
+    "NO_OAT": "No Oat",
+    "NO_CORN": "No Corn",
+    "NO_BUCKWHEAT": "No Buckwheat",
+    "NO_SOY": "No Soybeans",
+    "NO_LUPIN": "No Lupin",
+    "NO_CHICKPEA": "No Chickpea",
+    "NO_LENTIL": "No Lentil",
+    "NO_PEA": "No Pea",
+
+    "NO_FISH": "No Fish (Salmon, Tuna, Cod, etc.)",
+    "NO_CRUSTACEANS": "No Crustaceans (Shrimp, Crab, Lobster)",
+    "NO_MOLLUSKS": "No Mollusks (Mussels, Oysters, Squid, Octopus)",
+
+    "NO_SESAME": "No Sesame",
+    "NO_MUSTARD_SEED": "No Mustard Seed",
+    "NO_SUNFLOWER_SEED": "No Sunflower Seed",
+    "NO_PUMPKIN_SEED": "No Pumpkin Seed",
+    "NO_POPPY_SEED": "No Poppy Seed",
+    "NO_FLAXSEED": "No Flaxseed",
+
+    "NO_STRAWBERRY": "No Strawberry",
+    "NO_KIWI": "No Kiwi",
+    "NO_PEACH": "No Peach (and Nectarine)",
+    "NO_APPLE": "No Apple",
+    "NO_BANANA": "No Banana",
+    "NO_AVOCADO": "No Avocado",
+    "NO_MANGO": "No Mango",
+    "NO_CITRUS": "No Citrus (Orange, Lemon, Grapefruit)",
+    "NO_CRANBERRY": "No Cranberry",
+
+    "NO_CELERY": "No Celery",
+    "NO_ALLIUM": "No Garlic (and Onion Family)",
+    "NO_SULFITES": "No Sulfur Dioxide & Sulfites",
+    "NO_TURMERIC": "No Turmeric",
+
+    "OTHER": "Other (Custom Tag)"
   },
 
   "CHAT": {
