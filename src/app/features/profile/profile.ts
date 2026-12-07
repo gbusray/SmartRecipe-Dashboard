@@ -1,4 +1,4 @@
-import { Component, effect, inject, OnInit, signal, WritableSignal } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -31,8 +31,30 @@ export class Profile implements OnInit {
   public customTagInput = signal('');
   public customTagStatus = signal<string | null>(null);
   public isAddingCustomTag = signal(false);
+  public allergenSearchQuery = signal('');
 
   public allergenList: WritableSignal<ProfileAllergen[]> = signal([]);
+
+  public filteredAllergens = computed(() => {
+    const query = this.allergenSearchQuery().trim().toLowerCase();
+    const items = this.allergenList();
+
+    if (!query) {
+      return items;
+    }
+
+    return items.filter((item) => {
+      const label = this.getAllergenLabel(item).toLowerCase();
+      const key = item.key.toLowerCase();
+      const fallback = (item.fallbackLabel || '').toLowerCase();
+      return (
+        label.includes(query) ||
+        key.includes(query) ||
+        fallback.includes(query) ||
+        this.isOtherItem(item)
+      );
+    });
+  });
 
   constructor() {
   // Sync form fields and allergen toggles whenever backend/service user updates
@@ -74,6 +96,22 @@ export class Profile implements OnInit {
 
   public goBack(): void {
     this.router.navigate(['/dashboard']);
+  }
+
+  public updateAllergenSearch(event: Event): void {
+    this.allergenSearchQuery.set((event.target as HTMLInputElement).value);
+  }
+
+  public clearAllergenSearch(): void {
+    this.allergenSearchQuery.set('');
+  }
+
+  public toggleAllergenByKey(key: string): void {
+    this.allergenList.update((list) =>
+      list.map((item) =>
+        item.key === key ? { ...item, selected: !item.selected } : item
+      )
+    );
   }
 
   public toggleAllergen(index: number): void {

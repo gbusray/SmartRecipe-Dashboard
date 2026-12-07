@@ -17,8 +17,12 @@ export const routes: Routes = [
   //Protected Routes
   { path: 'chat', component: Chat, canActivate: [authGuard] },
   { path: 'profile', component: Profile, canActivate: [authGuard] },
+  { path: 'cnn-engine',
+    loadComponent: () =>
+      import('./features/cnn-engine/cnn-engine').then((m) => m.CnnEngine),
+  },
 
   // If no routes matches, routes forward it to Dashboard (404 Fallback)
   { path: '**', redirectTo: 'dashboard' }
-
+  
 ];

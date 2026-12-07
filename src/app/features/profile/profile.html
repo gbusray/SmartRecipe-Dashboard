@@ -1,6 +1,6 @@
 <div class="h-full overflow-y-auto p-6 md:p-10 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
   <!-- Üst Bar: Geri Dönüş ve Çıkış -->
-   <div class="flex items-center justify-between max-w-3xl mx-auto mb-8">
+  <div class="flex items-center justify-between max-w-3xl mx-auto mb-8">
     <button (click)="goBack()" class="flex items-center gap-2 text-slate-500 hover:text-aiPurple-500 font-semibold text-sm transition-colors outline-none rounded focus:ring-2 focus:ring-aiPurple-400 px-1">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
         <line x1="19" y1="12" x2="5" y2="12"></line>
@@ -36,7 +36,6 @@
         <!-- Kişisel Bilgiler Formu -->
         <div>
           <h3 class="font-bold text-lg text-slate-800 dark:text-slate-100 mb-4 border-b border-slate-100 dark:border-slate-800 pb-2">{{ 'PROFILE.PERSONAL_INFO' | translate }}</h3>
-          
           <div class="space-y-4">
             <div>
               <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wide">{{ 'PROFILE.NAME' | translate }}</label>
@@ -54,34 +53,65 @@
           <h3 class="font-bold text-lg text-slate-800 dark:text-slate-100 mb-1">{{ 'PROFILE.DIETARY_PREFS' | translate }}</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">{{ 'PROFILE.DIETARY_SUBTITLE' | translate }}</p>
           
-          <div class="p-5 bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800/80 rounded-2xl space-y-4">
-            <div class="flex flex-wrap gap-2"> 
-              @for (allergen of allergenList(); track allergen.key) {
+          <div class="p-4 bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800/80 rounded-2xl space-y-3">
+            
+            <!-- Ufak Arama Kutusu -->
+            <div class="relative flex items-center">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="text"
+                [value]="allergenSearchQuery()"
+                (input)="updateAllergenSearch($event)"
+                placeholder="Search allergen..."
+                aria-label="Search allergen"
+                class="w-full pl-8 pr-7 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-aiPurple-400"
+              />
+              @if (allergenSearchQuery()) {
                 <button
-                type="button"
-                (click)="toggleAllergen($index)"
-                [class.bg-red-50]="allergen.selected"
-                [class.dark:bg-red-900/10]="allergen.selected"
-                [class.text-red-600]="allergen.selected"
-                [class.dark:text-red-400]="allergen.selected"
-                [class.border-red-200]="allergen.selected"
-                [class.dark:border-red-900/30]="allergen.selected"
-                [class.bg-white]="!allergen.selected"
-                [class.dark:bg-slate-900]="!allergen.selected"
-                [class.text-slate-500]="!allergen.selected"
-                [class.dark:text-slate-400]="!allergen.selected"
-                [class.border-slate-200]="!allergen.selected"
-                [class.dark:border-slate-800]="!allergen.selected"
-                class="px-3 py-1.5 text-xs font-bold uppercase rounded-lg border transition-colors flex items-center gap-1.5 shadow-sm outline-none focus:ring-2 focus:ring-red-400">
-                
-                @if (allergen.selected) {
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="w-3.5 h-3.5">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                }
-                {{ getAllergenLabel(allergen) }}
-              </button>
-            }
+                  type="button"
+                  (click)="clearAllergenSearch()"
+                  aria-label="Clear search"
+                  class="absolute right-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-bold">
+                  ×
+                </button>
+              }
+            </div>
+            
+            <!-- Kaydırılabilir Kısıtlı Boyutlu Alerjen Kutusu -->
+            <div class="max-h-52 overflow-y-auto pr-1">
+              <div class="flex flex-wrap gap-2">
+                @for (allergen of filteredAllergens(); track allergen.key) {
+                  <button
+                  type="button"
+                  (click)="toggleAllergenByKey(allergen.key)"
+                  [class.bg-red-50]="allergen.selected"
+                  [class.dark:bg-red-900/10]="allergen.selected"
+                  [class.text-red-600]="allergen.selected"
+                  [class.dark:text-red-400]="allergen.selected"
+                  [class.border-red-200]="allergen.selected"
+                  [class.dark:border-red-900/30]="allergen.selected"
+                  [class.bg-white]="!allergen.selected"
+                  [class.dark:bg-slate-900]="!allergen.selected"
+                  [class.text-slate-500]="!allergen.selected"
+                  [class.dark:text-slate-400]="!allergen.selected"
+                  [class.border-slate-200]="!allergen.selected"
+                  [class.dark:border-slate-800]="!allergen.selected"
+                  class="px-3 py-1.5 text-xs font-bold uppercase rounded-lg border transition-colors flex items-center gap-1.5 shadow-sm outline-none focus:ring-2 focus:ring-red-400">
+                  
+                  @if (allergen.selected) {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="w-3.5 h-3.5">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  }
+                  {{ getAllergenLabel(allergen) }}
+                </button>
+              } @empty {
+                <p class="text-[11px] text-slate-400 py-2">No matching allergen found.</p>
+              }
+            </div>
           </div>
           
           @if (isOtherSelected()) {
@@ -105,7 +135,7 @@
               
               @if (customTagStatus(); as statusMsg) {
                 <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                  Etiket eklendi — kalıcı olması için "Save Changes" butonuna basmayı unutma.
+                  {{ statusMsg }}
                 </p>
               }
             </div>
@@ -113,7 +143,7 @@
         </div>
       </div>
     </div>
-  
+    
     <!-- Footer: Kaydet Butonu & Başarı Mesajı -->
     <div class="p-8 pt-0 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-100 dark:border-slate-800/50 mt-4">
       <div class="h-6">
@@ -124,10 +154,10 @@
           </span>
         }
       </div>
-    
       <button (click)="saveProfile()" class="w-full sm:w-auto px-8 py-3 bg-aiPurple-500 text-white font-bold rounded-xl hover:bg-aiPurple-600 transition-colors shadow-md text-sm">
         {{ 'PROFILE.SAVE_BTN' | translate }}
       </button>
     </div>
   </div>
+</div>
 </div>
