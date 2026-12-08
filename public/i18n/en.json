@@ -4,14 +4,12 @@
     "DAIRY_FREE": "No Dairy",
     "NO_TOMATO": "No Tomato",
     "NO_MINT": "No Mint",
-
     "NO_COW_MILK": "No Cow Milk (and Dairy)",
     "NO_GOAT_SHEEP_MILK": "No Goat & Sheep Milk",
     "NO_EGG": "No Egg (Especially Egg White)",
     "NO_RED_MEAT": "No Red Meat (Beef, Lamb, Pork)",
     "NO_POULTRY": "No Poultry (Chicken, Turkey)",
     "NO_ANIMAL_GELATIN": "No Animal Gelatin",
-
     "NO_PEANUT": "No Peanut",
     "NO_HAZELNUT": "No Hazelnut",
     "NO_WALNUT": "No Walnut",
@@ -24,7 +22,6 @@
     "NO_PINE_NUT": "No Pine Nut",
     "NO_CHESTNUT": "No Chestnut",
     "NO_COCONUT": "No Coconut",
-
     "NO_WHEAT_GLUTEN": "No Wheat (and Gluten)",
     "NO_BARLEY": "No Barley",
     "NO_RYE": "No Rye",
@@ -36,18 +33,15 @@
     "NO_CHICKPEA": "No Chickpea",
     "NO_LENTIL": "No Lentil",
     "NO_PEA": "No Pea",
-
     "NO_FISH": "No Fish (Salmon, Tuna, Cod, etc.)",
     "NO_CRUSTACEANS": "No Crustaceans (Shrimp, Crab, Lobster)",
     "NO_MOLLUSKS": "No Mollusks (Mussels, Oysters, Squid, Octopus)",
-
     "NO_SESAME": "No Sesame",
     "NO_MUSTARD_SEED": "No Mustard Seed",
     "NO_SUNFLOWER_SEED": "No Sunflower Seed",
     "NO_PUMPKIN_SEED": "No Pumpkin Seed",
     "NO_POPPY_SEED": "No Poppy Seed",
     "NO_FLAXSEED": "No Flaxseed",
-
     "NO_STRAWBERRY": "No Strawberry",
     "NO_KIWI": "No Kiwi",
     "NO_PEACH": "No Peach (and Nectarine)",
@@ -57,15 +51,12 @@
     "NO_MANGO": "No Mango",
     "NO_CITRUS": "No Citrus (Orange, Lemon, Grapefruit)",
     "NO_CRANBERRY": "No Cranberry",
-
     "NO_CELERY": "No Celery",
     "NO_ALLIUM": "No Garlic (and Onion Family)",
     "NO_SULFITES": "No Sulfur Dioxide & Sulfites",
     "NO_TURMERIC": "No Turmeric",
-
     "OTHER": "Other (Custom Tag)"
   },
-
   "CHAT": {
     "HEADER_TITLE": "SmartRecipe Assistant",
     "WELCOME_TITLE": "How can I help you today?",
@@ -86,7 +77,6 @@
       "SEND_MESSAGE": "Send message"
     }
   },
-
   "SIDEBAR": {
     "SUBTITLE": "AI DIETARY ASSISTANT",
     "DASHBOARD": "Dietary Dashboard",
@@ -95,7 +85,6 @@
     "RECENT": "Recent",
     "DIET_STATUS": "Gluten-Free"
   },
-
   "RECIPES": {
     "MEATBALLS": "Traditional Swedish Meatballs",
     "BURGER": "Classic Homemade Burger",
@@ -107,7 +96,6 @@
       "FLOUR": "2 Cups Wheat Flour",
       "SUGAR": "1 Cup White Sugar"
     },
-
     "TAGS": {
       "LEGACY": "Legacy",
       "CONTAINS_DAIRY": "Contains Dairy",
@@ -118,7 +106,6 @@
       "BREAKFAST": "Breakfast"
     }
   },
-
   "DASHBOARD": {
     "GREETING": "Dietary Dashboard",
     "SUBTITLE": "Manage your safe profiles and explore AI-adaptable recipes.",
@@ -135,14 +122,12 @@
       "CLASSICS": "Classics"
     }
   },
-
   "RECIPE_DETAIL": {
     "BACK": "Back to Dashboard",
     "INGREDIENTS": "Ingredients",
     "WARNING_TITLE": "Dietary Conflict Detected",
     "WARNING_DESC": "This recipe contains milk and gluten, which conflict with your active profile."
   },
-  
   "AUTH": {
     "WELCOME_BACK": "Welcome back",
     "CREATE_ACCOUNT": "Create an account",
@@ -160,8 +145,7 @@
     "HAVE_ACCOUNT": "Already have an account?",
     "DIETARY_RESTRICTIONS": "Dietary Restrictions (Optional)",
     "SELECT_ACTIVE": "Select your active allergens:"
-  }, 
-
+  },
   "PROFILE": {
     "TITLE": "Profile & Settings",
     "PERSONAL_INFO": "Personal Information",
@@ -172,6 +156,50 @@
     "SAVE_BTN": "Save Changes",
     "LOGOUT_BTN": "Log Out",
     "SUCCESS_MSG": "Profile updated successfully! ✨"
+  },
+  "CNN_ENGINE": {
+    "LAB_TAG": "CNN Architecture Lab • Locked Selector",
+    "TITLE": "CNN Engine — Food-101 Benchmark",
+    "DATASET": "Food-101 (101 classes, 25,250 validation samples)",
+    "PROTOCOL": "10 epochs • Frozen Backbone (Feature Extractor) • Adam (lr=0.001) • CrossEntropyLoss",
+    "TABLE": {
+      "MACRO_F1": "Macro F1",
+      "VAL_LOSS": "Val Loss",
+      "WEIGHT_SIZE": "Weight Size",
+      "SPEED": "Speed"
+    },
+    "SELECTOR": {
+      "TITLE": "Active Inference Model Selector",
+      "SUBTITLE": "Currently inactive — model selection will unlock once training & checkpoint integration are completed.",
+      "STATUS_LOCKED": "Coming Soon • Locked",
+      "CARD_LOCKED": "Locked"
+    },
+    "MODELS": {
+      "RESNET50": {
+        "PARADIGM": "Residual / Skip Connection",
+        "SUMMARY": "Highest accuracy and balanced macro F1 score across the benchmark.",
+        "NOTE": "Accuracy leader • Cloud API candidate"
+      },
+      "EFFICIENTNETB1": {
+        "PARADIGM": "Compound Scaling",
+        "SUMMARY": "Near-ResNet accuracy with much smaller footprint and faster inference.",
+        "NOTE": "Efficiency balance • Fine-tuning candidate"
+      },
+      "MOBILENETV3": {
+        "PARADIGM": "Depthwise Separable Conv + SE",
+        "SUMMARY": "Lightest weight footprint and highest throughput for low-latency scenarios.",
+        "NOTE": "Fast / low-latency candidate"
+      },
+      "DENSENET121": {
+        "PARADIGM": "Dense Feature Reuse",
+        "SUMMARY": "Maximizes feature reuse; recall stayed more limited with frozen layers.",
+        "NOTE": "Feature-reuse benchmark"
+      },
+      "VGG16": {
+        "PARADIGM": "Plain CNN (No Skip Connections)",
+        "SUMMARY": "Heavy parameter load and lack of skip connections trailed modern backbones.",
+        "NOTE": "Classic baseline reference"
+      }
+    }
   }
-
 }

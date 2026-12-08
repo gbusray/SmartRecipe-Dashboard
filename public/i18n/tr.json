@@ -4,14 +4,12 @@
     "DAIRY_FREE": "Süt Ürünü Yok",
     "NO_TOMATO": "Domates Yok",
     "NO_MINT": "Nane Yok",
-
     "NO_COW_MILK": "İnek Sütü Yok (ve Süt Ürünleri)",
     "NO_GOAT_SHEEP_MILK": "Keçi ve Koyun Sütü Yok",
     "NO_EGG": "Yumurta Yok (Özellikle Yumurta Akı)",
     "NO_RED_MEAT": "Kırmızı Et Yok (Sığır, Kuzu, Domuz)",
     "NO_POULTRY": "Kümes Hayvanları Eti Yok (Tavuk, Hindi)",
     "NO_ANIMAL_GELATIN": "Hayvansal Jelatin Yok",
-
     "NO_PEANUT": "Yer Fıstığı Yok",
     "NO_HAZELNUT": "Fındık Yok",
     "NO_WALNUT": "Ceviz Yok",
@@ -24,7 +22,6 @@
     "NO_PINE_NUT": "Çam Fıstığı Yok",
     "NO_CHESTNUT": "Kestane Yok",
     "NO_COCONUT": "Hindistan Cevizi Yok",
-
     "NO_WHEAT_GLUTEN": "Buğday Yok (ve Gluten)",
     "NO_BARLEY": "Arpa Yok",
     "NO_RYE": "Çavdar Yok",
@@ -36,18 +33,15 @@
     "NO_CHICKPEA": "Nohut Yok",
     "NO_LENTIL": "Mercimek Yok",
     "NO_PEA": "Bezelye Yok",
-
     "NO_FISH": "Balık Yok (Somon, Ton Balığı, Morina vb.)",
     "NO_CRUSTACEANS": "Kabuklu Deniz Ürünleri Yok (Karides, Yengeç, Istakoz)",
     "NO_MOLLUSKS": "Yumuşakçalar Yok (Midye, İstiridye, Kalamar, Ahtapot)",
-
     "NO_SESAME": "Susam Yok",
     "NO_MUSTARD_SEED": "Hardal Tohumu Yok",
     "NO_SUNFLOWER_SEED": "Ay Çekirdeği Yok",
     "NO_PUMPKIN_SEED": "Kabak Çekirdeği Yok",
     "NO_POPPY_SEED": "Haşhaş Tohumu Yok",
     "NO_FLAXSEED": "Keten Tohumu Yok",
-
     "NO_STRAWBERRY": "Çilek Yok",
     "NO_KIWI": "Kivi Yok",
     "NO_PEACH": "Şeftali Yok (ve Nektarin)",
@@ -57,15 +51,12 @@
     "NO_MANGO": "Mango Yok",
     "NO_CITRUS": "Turunçgiller Yok (Portakal, Limon, Greyfurt)",
     "NO_CRANBERRY": "Turna Yemişi Yok",
-
     "NO_CELERY": "Kereviz Yok",
     "NO_ALLIUM": "Sarımsak Yok (ve Soğan Grubu)",
     "NO_SULFITES": "Kükürt Dioksit ve Sülfitler Yok",
     "NO_TURMERIC": "Zerdeçal Yok",
-
     "OTHER": "Diğer (Özel Etiket)"
   },
-
   "CHAT": {
     "HEADER_TITLE": "Akıllı Tarif Asistanı",
     "WELCOME_TITLE": "Bugün sana nasıl yardımcı olabilirim?",
@@ -86,7 +77,6 @@
       "SEND_MESSAGE": "Mesajı gönder"
     }
   },
-
   "SIDEBAR": {
     "SUBTITLE": "YAPAY ZEKA DİYET ASİSTANI",
     "DASHBOARD": "Diyet Paneli",
@@ -95,7 +85,6 @@
     "RECENT": "Son Kullanılanlar",
     "DIET_STATUS": "Glütensiz"
   },
-
   "RECIPES": {
     "MEATBALLS": "Geleneksel İsveç Köftesi",
     "BURGER": "Klasik Ev Yapımı Burger",
@@ -117,7 +106,6 @@
       "BREAKFAST": "Kahvaltı"
     }
   },
-
   "DASHBOARD": {
     "GREETING": "Diyet Paneli",
     "SUBTITLE": "Güvenli profillerinizi yönetin ve uyarlanabilir tarifleri keşfedin.",
@@ -134,14 +122,12 @@
       "CLASSICS": "Klasikler"
     }
   },
-
   "RECIPE_DETAIL": {
     "BACK": "Diyet Paneline Dön",
     "INGREDIENTS": "İçindekiler",
     "WARNING_TITLE": "Diyet Uyuşmazlığı Tespit Edildi",
     "WARNING_DESC": "Bu tarif aktif profilinizle uyuşmayan süt ve glüten içermektedir."
   },
-  
   "AUTH": {
     "WELCOME_BACK": "Tekrar hoş geldin",
     "CREATE_ACCOUNT": "Hesap oluştur",
@@ -160,7 +146,6 @@
     "DIETARY_RESTRICTIONS": "Diyet Kısıtlamaları (İsteğe Bağlı)",
     "SELECT_ACTIVE": "Geçerli kısıtlamaları seçin:"
   },
-
   "PROFILE": {
     "TITLE": "Profil & Ayarlar",
     "PERSONAL_INFO": "Kişisel Bilgiler",
@@ -171,5 +156,50 @@
     "SAVE_BTN": "Değişiklikleri Kaydet",
     "LOGOUT_BTN": "Çıkış Yap",
     "SUCCESS_MSG": "Profilin başarıyla güncellendi! ✨"
+  },
+  "CNN_ENGINE": {
+    "LAB_TAG": "CNN Mimari Laboratuvarı • Kilitli Seçici",
+    "TITLE": "CNN Motoru — Food-101 Kıyaslaması",
+    "DATASET": "Food-101 (101 sınıf, 25.250 doğrulama görseli)",
+    "PROTOCOL": "10 epoch • Dondurulmuş Omurga (Feature Extractor) • Adam (lr=0.001) • CrossEntropyLoss",
+    "TABLE": {
+      "MACRO_F1": "Makro F1",
+      "VAL_LOSS": "Doğrulama Kaybı",
+      "WEIGHT_SIZE": "Ağırlık Boyutu",
+      "SPEED": "Hız"
+    },
+    "SELECTOR": {
+      "TITLE": "Aktif Çıkarım Modeli Seçici",
+      "SUBTITLE": "Şu an pasif — dış eğitim ve ağırlık entegrasyonu tamamlandığında model seçimi açılacak.",
+      "STATUS_LOCKED": "Yakında • Kilitli",
+      "CARD_LOCKED": "Kilitli"
+    },
+    "MODELS": {
+      "RESNET50": {
+        "PARADIGM": "Artık Bağlantı (Skip Connection)",
+        "SUMMARY": "En yüksek doğruluk ve homojen F1 dengesiyle kıyaslamanın lideri.",
+        "NOTE": "Doğruluk lideri • Sunucu API adayı"
+      },
+      "EFFICIENTNETB1": {
+        "PARADIGM": "Bileşik Ölçekleme (Compound Scaling)",
+        "SUMMARY": "ResNet-50’ye yakın doğrulukla çok daha düşük boyut ve yüksek hız.",
+        "NOTE": "Mühendislik dengesi • İnce ayar adayı"
+      },
+      "MOBILENETV3": {
+        "PARADIGM": "Derinlik Ayrılabilir Evrişim + SE",
+        "SUMMARY": "En hafif ağırlık boyutu ve yüksek hızla düşük gecikme senaryolarına uygun.",
+        "NOTE": "Hızlı / düşük gecikme adayı"
+      },
+      "DENSENET121": {
+        "PARADIGM": "Yoğun Özellik Tekrarı",
+        "SUMMARY": "Özellik yeniden kullanımını artırır; dondurulmuş katmanlarda recall sınırlı kaldı.",
+        "NOTE": "Özellik-odaklı kıyas modeli"
+      },
+      "VGG16": {
+        "PARADIGM": "Klasik Düz CNN (Artık Bağlantısız)",
+        "SUMMARY": "Yüksek parametre yükü ve artık bağlantı eksikliği nedeniyle geride kaldı.",
+        "NOTE": "Klasik literatür referansı"
+      }
+    }
   }
 }
