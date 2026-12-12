@@ -1,8 +1,16 @@
-<div #scrollContainer class="h-full overflow-y-auto p-6 space-y-6">
-  @for (msg of messages; track $index) {
-    <div class="flex w-full" [class.justify-end]="msg.sender === 'user'" [class.justify-start]="msg.sender === 'ai'">
-      <div 
-        class="max-w-[85%] sm:max-w-[70%] px-5 py-4 rounded-2xl shadow-sm leading-relaxed text-[15px] flex flex-col gap-3 transition-all"
+<div #scrollContainer class="h-full overflow-y-auto p-4 sm:p-6 space-y-6">
+  @for (msg of messages; track msg.id || $index) {
+    <div
+      class="flex w-full"
+      [class.justify-end]="msg.sender === 'user'"
+      [class.justify-start]="msg.sender === 'ai'"
+    >
+      <div
+        class="px-5 py-4 rounded-2xl shadow-sm leading-relaxed text-[15px] flex flex-col gap-3 transition-all"
+        [class.max-w-[85%]]="msg.sender === 'user'"
+        [class.sm:max-w-[70%]]="msg.sender === 'user'"
+        [class.max-w-[95%]]="msg.sender === 'ai'"
+        [class.sm:max-w-[82%]]="msg.sender === 'ai'"
         [class.bg-aiPurple-500]="msg.sender === 'user'"
         [class.text-white]="msg.sender === 'user'"
         [class.rounded-br-sm]="msg.sender === 'user'"
@@ -13,25 +21,405 @@
         [class.border]="msg.sender === 'ai'"
         [class.border-slate-200]="msg.sender === 'ai'"
         [class.dark:border-slate-800]="msg.sender === 'ai'"
-        [class.rounded-bl-sm]="msg.sender === 'ai'">
-        
+        [class.rounded-bl-sm]="msg.sender === 'ai'"
+      >
         @if (msg.imageUrl) {
-          <img [src]="msg.imageUrl" alt="Uploaded food" class="rounded-xl max-h-64 object-cover shadow-sm border border-black/10 dark:border-white/10" />
+          <img
+            [src]="msg.imageUrl"
+            alt="Uploaded food"
+            class="rounded-xl max-h-64 object-cover shadow-sm border border-black/10 dark:border-white/10"
+          />
         }
-        
-        @if (msg.text) {
+
+        <!-- Structured AI Adaptation Card -->
+        @if (msg.sender === 'ai' && msg.adaptationData; as data) {
+          <!-- Status & CNN Badges -->
+          <div class="flex flex-wrap items-center gap-2">
+            @switch (data.safetyStatus) {
+              @case ('safe') {
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  {{ 'CHAT.ADAPTATION.STATUS_SAFE' | translate }}
+                </span>
+              }
+              @case ('adapted_with_warnings') {
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  {{ 'CHAT.ADAPTATION.STATUS_ADAPTED_WARNINGS' | translate }}
+                </span>
+              }
+              @case ('unsafe_cannot_adapt') {
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800">
+                  <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                  {{ 'CHAT.ADAPTATION.STATUS_UNSAFE' | translate }}
+                </span>
+              }
+            }
+
+            @if (msg.cnnMetadata?.predictedClass) {
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-50 text-aiPurple-600 border border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800">
+                {{ 'CHAT.ADAPTATION.CNN_DETECTED' | translate }}:
+                {{ formatDishName(msg.cnnMetadata?.predictedClass) }}
+                ({{ formatConfidence(msg.cnnMetadata?.confidence) }}% {{ 'CHAT.ADAPTATION.CONFIDENCE' | translate }})
+              </span>
+            }
+          </div>
+
+          <!-- Natural Language Summary -->
+          <div class="text-slate-800 dark:text-slate-100" [innerHTML]="(data.summaryText || msg.text) | markdown"></div>
+
+          <!-- Checked Dietary Restrictions -->
+          @if (data.appliedRestrictions.length > 0) {
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400 mr-1">
+                {{ 'CHAT.ADAPTATION.APPLIED_RESTRICTIONS' | translate }}:
+              </span>
+              @for (item of data.appliedRestrictions; track item.code) {
+                <span
+                  class="px-2 py-0.5 rounded-full text-xs font-medium border"
+                  [class.bg-purple-50]="item.isCustom"
+                  [class.text-purple-700]="item.isCustom"
+                  [class.border-purple-200]="item.isCustom"
+                  [class.dark:bg-purple-950/40]="item.isCustom"
+                  [class.dark:text-purple-300]="item.isCustom"
+                  [class.dark:border-purple-800]="item.isCustom"
+                  [class.bg-slate-100]="!item.isCustom"
+                  [class.text-slate-700]="!item.isCustom"
+                  [class.border-slate-200]="!item.isCustom"
+                  [class.dark:bg-slate-800]="!item.isCustom"
+                  [class.dark:text-slate-300]="!item.isCustom"
+                  [class.dark:border-slate-700]="!item.isCustom"
+                >
+                  {{ item.label }}
+                </span>
+              }
+            </div>
+          }
+
+          <!-- Allergen Alerts -->
+          @if (data.allergenAlerts.length > 0) {
+            <div class="space-y-2 pt-1">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                {{ 'CHAT.ADAPTATION.ALLERGEN_ALERTS' | translate }} ({{ data.allergenAlerts.length }})
+              </h4>
+              <div class="space-y-2">
+                @for (alert of data.allergenAlerts; track $index) {
+                  <div
+                    class="p-3 rounded-xl border-l-4 text-sm"
+                    [class.bg-rose-50]="alert.severity === 'critical'"
+                    [class.border-rose-500]="alert.severity === 'critical'"
+                    [class.dark:bg-rose-950/30]="alert.severity === 'critical'"
+                    [class.bg-amber-50]="alert.severity === 'warning'"
+                    [class.border-amber-500]="alert.severity === 'warning'"
+                    [class.dark:bg-amber-950/30]="alert.severity === 'warning'"
+                    [class.bg-sky-50]="alert.severity === 'info'"
+                    [class.border-sky-500]="alert.severity === 'info'"
+                    [class.dark:bg-sky-950/30]="alert.severity === 'info'"
+                  >
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                      <span class="font-semibold text-slate-900 dark:text-slate-100">
+                        {{ alert.conflictingIngredient }}
+                      </span>
+                      <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 border border-black/5 dark:border-white/10">
+                        {{ alert.allergenLabel }} •
+                        @if (alert.severity === 'critical') {
+                          {{ 'CHAT.ADAPTATION.SEVERITY_CRITICAL' | translate }}
+                        } @else if (alert.severity === 'warning') {
+                          {{ 'CHAT.ADAPTATION.SEVERITY_WARNING' | translate }}
+                        } @else {
+                          {{ 'CHAT.ADAPTATION.SEVERITY_INFO' | translate }}
+                        }
+                      </span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300">{{ alert.reason }}</p>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Ingredient Substitutions -->
+          @if (data.substitutions.length > 0) {
+            <div class="space-y-2 pt-1">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                {{ 'CHAT.ADAPTATION.SUBSTITUTIONS' | translate }} ({{ data.substitutions.length }})
+              </h4>
+              <div class="grid gap-2">
+                @for (sub of data.substitutions; track $index) {
+                  <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 text-sm">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="line-through text-rose-600/90 dark:text-rose-400 font-medium">
+                        {{ sub.originalIngredient }}
+                      </span>
+                      <span class="text-slate-400 font-bold" aria-hidden="true">→</span>
+                      <span class="font-semibold text-emerald-700 dark:text-emerald-300">
+                        {{ sub.replacementIngredient }}
+                      </span>
+                      @if (sub.ratioOrAmount) {
+                        <span class="ml-auto text-xs px-2 py-0.5 rounded-md bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-medium">
+                          {{ sub.ratioOrAmount }}
+                        </span>
+                      }
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">{{ sub.reason }}</p>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Adapted Safe Recipe Card -->
+          @if (data.adaptedRecipe; as recipe) {
+            <div class="mt-1 rounded-2xl border border-emerald-200 dark:border-emerald-900/70 bg-freshGreen-50/40 dark:bg-slate-950/60 p-4 space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-3 border-b border-emerald-200/70 dark:border-slate-800 pb-3">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                    {{ 'CHAT.ADAPTATION.SAFE_RECIPE' | translate }}
+                  </span>
+                  <h3 class="text-lg font-extrabold text-slate-900 dark:text-slate-100 mt-0.5">
+                    {{ recipe.title }}
+                  </h3>
+                  <div class="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-400 mt-1">
+                    <span>{{ recipe.servings }} {{ 'CHAT.ADAPTATION.SERVINGS' | translate }}</span>
+                    <span>•</span>
+                    <span>{{ recipe.prepTimeMin }} {{ 'CHAT.ADAPTATION.PREP_TIME' | translate }}</span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  (click)="onSaveRecipe(msg)"
+                  [disabled]="isSaving(msg, $index) || isSaved(msg, $index)"
+                  class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shadow-sm"
+                  [class.bg-emerald-600]="!isSaved(msg, $index)"
+                  [class.hover:bg-emerald-700]="!isSaved(msg, $index)"
+                  [class.text-white]="!isSaved(msg, $index)"
+                  [class.bg-emerald-100]="isSaved(msg, $index)"
+                  [class.text-emerald-800]="isSaved(msg, $index)"
+                  [class.dark:bg-emerald-950]="isSaved(msg, $index)"
+                  [class.dark:text-emerald-300]="isSaved(msg, $index)"
+                  [class.cursor-default]="isSaved(msg, $index)"
+                >
+                  @if (isSaved(msg, $index)) {
+                    ✓ {{ 'CHAT.ADAPTATION.RECIPE_SAVED' | translate }}
+                  } @else if (isSaving(msg, $index)) {
+                    {{ 'CHAT.ADAPTATION.SAVING_RECIPE' | translate }}
+                  } @else {
+                    {{ 'CHAT.ADAPTATION.SAVE_RECIPE' | translate }}
+                  }
+                </button>
+              </div>
+
+              <!-- Safe Ingredients -->
+              @if (recipe.ingredients.length > 0) {
+                <div class="space-y-2">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                    {{ 'CHAT.ADAPTATION.INGREDIENTS' | translate }}
+                  </h4>
+                  <ul class="grid sm:grid-cols-2 gap-1.5 text-sm">
+                    @for (ing of recipe.ingredients; track $index) {
+                      <li class="flex items-start gap-2 px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800">
+                        <span class="font-semibold text-slate-900 dark:text-slate-100 shrink-0">{{ ing.amount }}</span>
+                        <div class="min-w-0 flex-1">
+                          <span class="text-slate-800 dark:text-slate-200">{{ ing.item }}</span>
+                          @if (ing.isSubstituted) {
+                            <span class="ml-1.5 inline-block px-1.5 py-0.2 rounded text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                              {{ 'CHAT.ADAPTATION.SUBSTITUTED_BADGE' | translate }}
+                            </span>
+                          }
+                          @if (ing.note) {
+                            <p class="text-xs text-slate-500 dark:text-slate-400">{{ ing.note }}</p>
+                          }
+                        </div>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              }
+
+              <!-- Preparation Steps -->
+              @if (recipe.steps.length > 0) {
+                <div class="space-y-2">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                    {{ 'CHAT.ADAPTATION.STEPS' | translate }}
+                  </h4>
+                  <ol class="space-y-2 text-sm">
+                    @for (step of recipe.steps; track $index) {
+                      <li class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-aiPurple-500 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                          {{ $index + 1 }}
+                        </span>
+                        <span class="text-slate-700 dark:text-slate-200">{{ step }}</span>
+                      </li>
+                    }
+                  </ol>
+                </div>
+              }
+
+              <!-- Kitchen Appliance Tips -->
+              @if (recipe.applianceTips.length > 0) {
+                <div class="p-3.5 rounded-xl bg-purple-50/80 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-900 space-y-2.5">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-aiPurple-600 dark:text-purple-300">
+                    {{ 'CHAT.ADAPTATION.APPLIANCE_TIPS' | translate }}
+                  </h4>
+                  @for (tip of recipe.applianceTips; track $index) {
+                    <div class="space-y-1.5">
+                      <p class="text-xs font-bold text-slate-900 dark:text-slate-100">
+                        {{ tip.appliance }}:
+                      </p>
+                      @if (tip.instruction) {
+                        <p class="text-xs text-slate-600 dark:text-slate-300">
+                          {{ tip.instruction }}
+                        </p>
+                      }
+                      @if (tip.steps && tip.steps.length > 0) {
+                        <ol class="space-y-1.5 pt-0.5">
+                          @for (apStep of tip.steps; track $index) {
+                            <li class="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-200">
+                              <span class="w-4 h-4 rounded-full bg-aiPurple-500/15 text-aiPurple-600 dark:bg-purple-800/60 dark:text-purple-200 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                                {{ $index + 1 }}
+                              </span>
+                              <span>{{ apStep }}</span>
+                            </li>
+                          }
+                        </ol>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+
+              <!-- Label & Safety Notes -->
+              @if (recipe.safetyNotes.length > 0) {
+                <div class="p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-900/70 space-y-1">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                    {{ 'CHAT.ADAPTATION.SAFETY_NOTES' | translate }}
+                  </h4>
+                  <ul class="list-disc list-inside space-y-1 text-xs text-amber-900/90 dark:text-amber-200/90">
+                    @for (note of recipe.safetyNotes; track $index) {
+                      <li>{{ note }}</li>
+                    }
+                  </ul>
+                </div>
+              }
+            </div>
+          }
+
+          <!-- Quick Follow-Up Suggestions -->
+          @if (data.followUpSuggestions.length > 0) {
+            <div class="pt-1 space-y-1.5">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {{ 'CHAT.ADAPTATION.FOLLOW_UPS' | translate }}
+              </span>
+              <div class="flex flex-wrap gap-2">
+                @for (suggestion of data.followUpSuggestions; track $index) {
+                  <button
+                    type="button"
+                    (click)="onFollowUp(suggestion)"
+                    [disabled]="isTyping"
+                    class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-purple-50 text-slate-700 hover:text-aiPurple-600 border border-slate-200 hover:border-aiPurple-500 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:border-aiPurple-500 transition-colors disabled:opacity-50"
+                  >
+                    {{ suggestion }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        } @else if (msg.text) {
           <span [innerHTML]="msg.text | markdown"></span>
         }
       </div>
     </div>
   }
- 
+
   @if (isTyping) {
-    <div class="flex w-full justify-start">
-      <div class="px-5 py-4 rounded-2xl rounded-bl-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center h-[52px]">
-        <div class="typing-indicator">
-          <span></span><span></span><span></span>
+    <div class="flex w-full justify-start" role="status" aria-live="polite">
+      <div class="w-full max-w-[95%] sm:max-w-[82%] px-5 py-4 rounded-2xl rounded-bl-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+
+        <!-- Live Staged Loading Status Header -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="relative flex h-2.5 w-2.5 shrink-0">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-aiPurple-500 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-aiPurple-600"></span>
+              </span>
+              <span class="text-xs font-bold uppercase tracking-wider text-aiPurple-600 dark:text-purple-300 truncate">
+                {{ 'CHAT.LOADING_STAGES.PREPARING_BADGE' | translate }}
+              </span>
+            </div>
+            <span class="text-[11px] font-bold text-slate-400 dark:text-slate-500 shrink-0 tabular-nums">
+              {{ loadingStageIndex() + 1 }} / {{ loadingStageKeys.length }}
+            </span>
+          </div>
+
+          <!-- Active Stage Text -->
+          <div class="flex items-center gap-2.5">
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200 transition-opacity duration-300">
+              {{ activeLoadingStageKey | translate }}
+            </p>
+            <div class="typing-indicator shrink-0" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <!-- 4-Step Progressive Indicator Bar -->
+          <div class="grid grid-cols-4 gap-1.5 pt-0.5" aria-hidden="true">
+            @for (stageKey of loadingStageKeys; track stageKey; let idx = $index) {
+              <div class="h-1.5 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+                <div
+                  class="h-full rounded-full transition-all duration-500"
+                  [class.w-full]="idx <= loadingStageIndex()"
+                  [class.w-0]="idx > loadingStageIndex()"
+                  [class.bg-emerald-500]="idx < loadingStageIndex()"
+                  [class.bg-aiPurple-500]="idx === loadingStageIndex()"
+                  [class.animate-pulse]="idx === loadingStageIndex()"
+                ></div>
+              </div>
+            }
+          </div>
         </div>
+
+        <!-- Adaptation Card Skeleton Preview -->
+        <div class="animate-pulse space-y-3 pt-1" aria-hidden="true">
+          <!-- Status badge & summary lines -->
+          <div class="flex items-center gap-2">
+            <div class="h-5 w-36 rounded-full bg-slate-200 dark:bg-slate-800"></div>
+            <div class="h-5 w-24 rounded-full bg-slate-100 dark:bg-slate-800/70"></div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="h-3.5 w-11/12 rounded bg-slate-200/80 dark:bg-slate-800"></div>
+            <div class="h-3.5 w-3/4 rounded bg-slate-200/60 dark:bg-slate-800/70"></div>
+          </div>
+
+          <!-- Substitution / Alert row skeletons -->
+          <div class="grid gap-2 pt-1">
+            <div class="h-11 rounded-xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800"></div>
+            <div class="h-11 rounded-xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800"></div>
+          </div>
+
+          <!-- Inner safe recipe card skeleton -->
+          <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div class="space-y-1.5 flex-1">
+                <div class="h-4 w-2/3 rounded bg-slate-200 dark:bg-slate-800"></div>
+                <div class="h-3 w-1/3 rounded bg-slate-200/70 dark:bg-slate-800/70"></div>
+              </div>
+              <div class="h-8 w-28 rounded-xl bg-slate-200 dark:bg-slate-800"></div>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-2 pt-1">
+              <div class="h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800"></div>
+              <div class="h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800"></div>
+              <div class="h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800"></div>
+              <div class="h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800"></div>
+            </div>
+            <div class="space-y-2 pt-1">
+              <div class="h-3 w-full rounded bg-slate-200/70 dark:bg-slate-800/70"></div>
+              <div class="h-3 w-5/6 rounded bg-slate-200/70 dark:bg-slate-800/70"></div>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
   }

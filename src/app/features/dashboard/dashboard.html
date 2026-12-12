@@ -1,5 +1,5 @@
 <div class="h-full overflow-y-auto p-6 md:p-10 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
-  
+
   <header class="mb-10">
     <h1 class="text-3xl font-extrabold text-slate-800 dark:text-slate-100">
       {{ 'DASHBOARD.GREETING' | translate }}
@@ -10,10 +10,10 @@
   </header>
 
   <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
-    
+
     <!-- Left Column: Dietary Profile & Saved Vault -->
     <div class="xl:col-span-1 flex flex-col gap-8">
-      
+
       <!-- Dietary Profile Widget -->
       <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
         <div class="flex items-center justify-between mb-4">
@@ -22,43 +22,94 @@
             {{ 'DASHBOARD.EDIT' | translate }}
           </button>
         </div>
-        <div class="flex flex-wrap gap-2">
-          @for (restriction of activeProfile().restrictions; track restriction.code) {
-            <span class="px-3 py-1 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-xs font-bold uppercase tracking-wider rounded-lg border border-red-100 dark:border-red-800/30">
-              @if (restriction.isTranslated) {
-                {{ restriction.displayText | translate }}
-              } @else {
-                {{ restriction.displayText }}
-              }
-            </span>
-          }
-        </div>
+
+        @if (activeProfile().restrictions.length > 0) {
+          <div class="flex flex-wrap gap-2">
+            @for (restriction of activeProfile().restrictions; track restriction.code) {
+              <span
+                class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-lg border"
+                [class.bg-purple-50]="restriction.isCustom"
+                [class.dark:bg-purple-950/40]="restriction.isCustom"
+                [class.text-purple-700]="restriction.isCustom"
+                [class.dark:text-purple-300]="restriction.isCustom"
+                [class.border-purple-200]="restriction.isCustom"
+                [class.dark:border-purple-800/50]="restriction.isCustom"
+                [class.bg-red-50]="!restriction.isCustom"
+                [class.dark:bg-red-900/20]="!restriction.isCustom"
+                [class.text-red-600]="!restriction.isCustom"
+                [class.dark:text-red-400]="!restriction.isCustom"
+                [class.border-red-100]="!restriction.isCustom"
+                [class.dark:border-red-800/30]="!restriction.isCustom"
+              >
+                @if (restriction.isTranslated) {
+                  {{ restriction.displayText | translate }}
+                } @else {
+                  {{ restriction.displayText }}
+                }
+              </span>
+            }
+          </div>
+        } @else {
+          <p class="text-xs text-slate-400 dark:text-slate-500 italic">
+            {{ 'DASHBOARD.NO_RESTRICTIONS' | translate }}
+          </p>
+        }
       </section>
 
       <!-- Saved Customized Recipes -->
       <section>
         <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 mb-4">{{ 'DASHBOARD.SAVED_VAULT' | translate }}</h2>
-        <div class="flex flex-col gap-4">
-          @for (recipe of savedRecipes(); track recipe.id) {
-            <div class="flex items-center p-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:border-aiPurple-400 transition-colors cursor-pointer">
-              <img [src]="recipe.imageUrl" [alt]="recipe.title | translate" class="w-16 h-16 rounded-xl object-cover" />
-              <div class="ml-4">
-                <h3 class="font-semibold text-slate-800 dark:text-slate-200 text-sm">{{ recipe.title | translate }}</h3>
-                <span class="text-xs text-slate-500 dark:text-slate-400">{{ recipe.tags[0] | translate }}</span>
+        @if (!isLoggedIn()) {
+          <div class="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+            {{ 'DASHBOARD.LOGIN_FOR_SAVED' | translate }}
+          </div>
+        } @else if (savedRecipes().length === 0) {
+          <div class="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400">
+            {{ 'DASHBOARD.EMPTY_SAVED' | translate }}
+          </div>
+        } @else {
+          <div class="flex flex-col gap-3">
+            @for (recipe of savedRecipes(); track recipe.id) {
+              <div
+                (click)="openSavedRecipe(recipe)"
+                class="flex items-center p-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:border-aiPurple-500 transition-colors cursor-pointer group"
+              >
+                <img [src]="recipe.imageUrl" [alt]="recipe.title | translate" class="w-16 h-16 rounded-xl object-cover shrink-0" />
+                <div class="ml-3.5 min-w-0 flex-1">
+                  <h3 class="font-semibold text-slate-800 dark:text-slate-200 text-sm truncate group-hover:text-aiPurple-500 transition-colors">
+                    {{ recipe.title | translate }}
+                  </h3>
+                  @if (recipe.tags.length > 0) {
+                    <span class="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                      {{ recipe.tags[0] | translate }}
+                    </span>
+                  }
+                </div>
+                <button
+                  type="button"
+                  (click)="deleteSavedRecipe($event, recipe)"
+                  [disabled]="deletingSavedId() === recipe.id"
+                  [attr.aria-label]="'DASHBOARD.DELETE_SAVED_ARIA' | translate"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors shrink-0"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
               </div>
-            </div>
-          }
-        </div>
+            }
+          </div>
+        }
       </section>
     </div>
 
     <!-- Right Column: Adviye's Legacy & Classic Catalog -->
     <div class="xl:col-span-2">
       <section>
-        
+
         <!-- Header with Sleek Filter Toggle -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-          <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 transition-colors duration-300"> 
+          <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 transition-colors duration-300">
             {{ activeCategoryTitle() | translate }}
           </h2>
           <!-- Filter Pill Group -->
@@ -95,22 +146,56 @@
             </button>
           </div>
         </div>
-        
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <!-- Iterate over the reactive filtered signal! -->
           @for (recipe of filteredRecipes(); track recipe.id) {
             <div class="flex flex-col bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow group relative">
-              
-              <!-- Clickable Area for Details Page -->
-              <a [href]="'/recipe/' + recipe.id" class="block cursor-pointer outline-none focus:ring-2 focus:ring-aiPurple-400">
+
+              <!-- Clickable Area for Details Page (SPA routerLink) -->
+              <a [routerLink]="['/recipe', recipe.id]" class="block cursor-pointer outline-none focus:ring-2 focus:ring-aiPurple-400">
                 <div class="h-48 overflow-hidden relative">
                   <img [src]="recipe.imageUrl" [alt]="recipe.title | translate" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                   <div class="absolute top-3 left-3 px-3 py-1 bg-white/90 dark:bg-slate-900/90 backdrop-blur text-xs font-bold rounded-lg text-slate-700 dark:text-slate-300 shadow-sm">
                     {{ recipe.type === 'granny' ? ('DASHBOARD.FILTERS.GRANNIES' | translate) : ('DASHBOARD.FILTERS.CLASSICS' | translate) }}
                   </div>
+
+                  <!-- Dynamic Allergen Compatibility Pill -->
+                  @if (isLoggedIn()) {
+                    @if (recipe.isCompatible) {
+                      <div class="absolute top-3 right-3 px-2.5 py-1 bg-emerald-500/95 text-white backdrop-blur text-[11px] font-bold rounded-lg shadow-sm flex items-center gap-1">
+                        <span>✓</span>
+                        <span>{{ 'DASHBOARD.SAFE_FOR_PROFILE' | translate }}</span>
+                      </div>
+                    } @else {
+                      <div class="absolute top-3 right-3 px-2.5 py-1 bg-amber-500/95 text-white backdrop-blur text-[11px] font-bold rounded-lg shadow-sm flex items-center gap-1">
+                        <span>!</span>
+                        <span>{{ 'DASHBOARD.NEEDS_ADAPTATION' | translate }}</span>
+                      </div>
+                    }
+                  }
                 </div>
+
                 <div class="p-5 pb-3">
                   <h3 class="font-bold text-lg text-slate-800 dark:text-slate-100 mb-2">{{ recipe.title | translate }}</h3>
+
+                  <!-- Conflicting Allergen Highlights (when profile conflicts exist) -->
+                  @if (isLoggedIn() && recipe.matchedConflicts.length > 0) {
+                    <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
+                      <span class="text-[11px] font-bold text-rose-600 dark:text-rose-400">
+                        {{ 'DASHBOARD.CONFLICTS_WITH' | translate }}:
+                      </span>
+                      @for (conflict of recipe.matchedConflicts; track conflict.code) {
+                        <span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60">
+                          @if (conflict.isTranslated) {
+                            {{ conflict.displayText | translate }}
+                          } @else {
+                            {{ conflict.displayText }}
+                          }
+                        </span>
+                      }
+                    </div>
+                  }
+
                   <div class="flex flex-wrap gap-2 mb-2">
                     @for (tag of recipe.tags; track $index) {
                       <span class="text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-md">{{ tag | translate }}</span>
@@ -121,18 +206,18 @@
 
               <!-- Independent AI Action Button -->
               <div class="px-5 pb-5 mt-auto relative z-10">
-                <button (click)="tryWithAI(recipe)" class="w-full py-2.5 bg-aiPurple-50 dark:bg-aiPurple-500/10 text-aiPurple-600 dark:text-aiPurple-400 font-bold text-sm rounded-xl hover:bg-aiPurple-100 dark:hover:bg-aiPurple-500/20 transition-colors flex items-center justify-center gap-2">
+                <button (click)="tryWithAI(recipe)" class="w-full py-2.5 bg-purple-50 dark:bg-aiPurple-500/10 text-aiPurple-600 dark:text-purple-300 font-bold text-sm rounded-xl hover:bg-purple-100 dark:hover:bg-aiPurple-500/20 transition-colors flex items-center justify-center gap-2">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
                     <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
                   </svg>
                   {{ 'DASHBOARD.TRY_WITH_AI' | translate }}
                 </button>
               </div>
-              
+
             </div>
           }
         </div>
-        
+
       </section>
     </div>
   </div>

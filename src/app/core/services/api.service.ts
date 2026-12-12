@@ -3,9 +3,26 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface UserProfileDto {
+  id: string;
   name: string;
   email: string;
   activeAllergens: string[];
+}
+
+export interface AuthResponseDto {
+  accessToken: string;
+  tokenType: string;
+  user: UserProfileDto;
+}
+
+export interface ForgotPasswordResponseDto {
+  message: string;
+  expiresInMinutes: number;
+  devResetCode?: string | null;
+}
+
+export interface MessageResponseDto {
+  message: string;
 }
 
 export interface RecipeDto {
@@ -37,6 +54,76 @@ export interface ChatSessionDto {
   updatedAt: string;
 }
 
+export interface ActiveRestrictionContextDto {
+  code: string;
+  label: string;
+  isCustom?: boolean;
+  description?: string | null;
+}
+
+export interface ChatPreferencesDto {
+  appliance: 'standard' | 'thermomix' | 'airfryer';
+  servings?: number | null;
+}
+
+export interface AllergenAlertDto {
+  allergenCode?: string | null;
+  allergenLabel: string;
+  severity: 'critical' | 'warning' | 'info';
+  conflictingIngredient: string;
+  reason: string;
+}
+
+export interface IngredientSubstitutionDto {
+  originalIngredient: string;
+  replacementIngredient: string;
+  ratioOrAmount: string;
+  reason: string;
+  affectedRestrictionCode?: string | null;
+}
+
+export interface AdaptedIngredientDto {
+  item: string;
+  amount: string;
+  isSubstituted: boolean;
+  note?: string | null;
+}
+
+export interface ApplianceTipDto {
+  appliance: string;
+  instruction?: string;
+  steps?: string[];
+}
+
+export interface AdaptedRecipeDetailDto {
+  title: string;
+  servings: number;
+  prepTimeMin: number;
+  ingredients: AdaptedIngredientDto[];
+  steps: string[];
+  applianceTips: ApplianceTipDto[];
+  safetyNotes: string[];
+}
+
+export interface RecipeAdaptationPayloadDto {
+  responseType: 'recipe_adaptation' | 'general_chat' | 'clarification_needed';
+  language: 'tr' | 'en';
+  safetyStatus: 'safe' | 'adapted_with_warnings' | 'unsafe_cannot_adapt';
+  summaryText: string;
+  appliedRestrictions: ActiveRestrictionContextDto[];
+  allergenAlerts: AllergenAlertDto[];
+  substitutions: IngredientSubstitutionDto[];
+  adaptedRecipe?: AdaptedRecipeDetailDto | null;
+  followUpSuggestions: string[];
+}
+
+export interface CnnPredictionMetadataDto {
+  predictedClass?: string;
+  confidence?: number;
+  topPredictions?: { label: string; confidence: number }[];
+  model?: string;
+}
+
 export interface ChatMessageDto {
   id: string;
   sessionId: string;
@@ -44,8 +131,25 @@ export interface ChatMessageDto {
   messageText: string;
   imageUrl?: string | null;
   hiddenContext?: Record<string, unknown> | null;
-  cnnMetadata?: Record<string, unknown> | null;
+  cnnMetadata?: CnnPredictionMetadataDto | null;
+  adaptationData?: RecipeAdaptationPayloadDto | null;
   createdAt: string;
+}
+
+export interface ChatTurnResponseDto {
+  userMessage: ChatMessageDto;
+  aiMessage?: ChatMessageDto | null;
+}
+
+export interface ChatMessageCreatePayloadDto {
+  sender: 'user' | 'ai';
+  messageText: string;
+  language?: 'tr' | 'en';
+  imageUrl?: string | null;
+  hiddenContext?: Record<string, unknown> | null;
+  cnnMetadata?: CnnPredictionMetadataDto | null;
+  activeRestrictions?: ActiveRestrictionContextDto[] | null;
+  preferences?: ChatPreferencesDto | null;
 }
 
 export interface ChatSessionDetailDto extends ChatSessionDto {
@@ -65,10 +169,51 @@ export class ApiService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = 'http://127.0.0.1:8000/api';
 
+  // --- Authentication ---
+
+  register(payload: {
+    name: string;
+    email: string;
+    password: string;
+    activeAllergens: string[];
+    customRestrictions?: string[];
+  }): Observable<AuthResponseDto> {
+    return this.http.post<AuthResponseDto>(`${this.baseUrl}/auth/register`, payload);
+  }
+
+  login(payload: { email: string; password: string }): Observable<AuthResponseDto> {
+    return this.http.post<AuthResponseDto>(`${this.baseUrl}/auth/login`, payload);
+  }
+
+  changePassword(payload: {
+    currentPassword: string;
+    newPassword: string;
+  }): Observable<MessageResponseDto> {
+    return this.http.put<MessageResponseDto>(`${this.baseUrl}/auth/change-password`, payload);
+  }
+
+  forgotPassword(email: string): Observable<ForgotPasswordResponseDto> {
+    return this.http.post<ForgotPasswordResponseDto>(`${this.baseUrl}/auth/forgot-password`, {
+      email,
+    });
+  }
+
+  resetPassword(payload: {
+    email: string;
+    resetCode: string;
+    newPassword: string;
+  }): Observable<MessageResponseDto> {
+    return this.http.post<MessageResponseDto>(`${this.baseUrl}/auth/reset-password`, payload);
+  }
+
   // --- Profile & Dietary Restrictions ---
 
   getProfile(): Observable<UserProfileDto> {
     return this.http.get<UserProfileDto>(`${this.baseUrl}/profile`);
+  }
+
+  updateProfile(payload: { name: string; email: string }): Observable<UserProfileDto> {
+    return this.http.put<UserProfileDto>(`${this.baseUrl}/profile`, payload);
   }
 
   updateRestrictions(activeAllergens: string[]): Observable<UserProfileDto> {
@@ -97,12 +242,30 @@ export class ApiService {
     return this.http.get<RecipeDto[]>(`${this.baseUrl}/recipes`, { params });
   }
 
+  getRecipeDetail(recipeId: string): Observable<RecipeDto> {
+    return this.http.get<RecipeDto>(`${this.baseUrl}/recipes/${recipeId}`);
+  }
+
   getSavedRecipes(): Observable<SavedRecipeDto[]> {
     return this.http.get<SavedRecipeDto[]>(`${this.baseUrl}/saved-recipes`);
   }
 
+  getSavedRecipeDetail(savedRecipeId: string): Observable<SavedRecipeDto> {
+    return this.http.get<SavedRecipeDto>(`${this.baseUrl}/saved-recipes/${savedRecipeId}`);
+  }
+
   saveAdaptedRecipe(payload: Omit<SavedRecipeDto, 'id' | 'createdAt'>): Observable<SavedRecipeDto> {
     return this.http.post<SavedRecipeDto>(`${this.baseUrl}/saved-recipes`, payload);
+  }
+
+  updateSavedRecipe(
+    savedRecipeId: string,
+    payload: { imageUrl?: string; title?: string }
+  ): Observable<SavedRecipeDto> {
+    return this.http.patch<SavedRecipeDto>(
+      `${this.baseUrl}/saved-recipes/${savedRecipeId}`,
+      payload
+    );
   }
 
   deleteSavedRecipe(savedRecipeId: string): Observable<void> {
@@ -128,15 +291,9 @@ export class ApiService {
 
   addChatMessage(
     sessionId: string,
-    payload: {
-      sender: 'user' | 'ai';
-      messageText: string;
-      imageUrl?: string | null;
-      hiddenContext?: Record<string, unknown> | null;
-      cnnMetadata?: Record<string, unknown> | null;
-    }
-  ): Observable<ChatMessageDto> {
-    return this.http.post<ChatMessageDto>(
+    payload: ChatMessageCreatePayloadDto
+  ): Observable<ChatTurnResponseDto> {
+    return this.http.post<ChatTurnResponseDto>(
       `${this.baseUrl}/chat/sessions/${sessionId}/messages`,
       payload
     );

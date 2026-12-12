@@ -3,20 +3,31 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../core/services/auth.service';
-import { ApiService } from '../../core/services/api.service';
-
-export interface Recipe {
-  id: string;
-  title: string;         
-  type: 'classic' | 'granny' | 'saved'; 
-  imageUrl: string;
-  tags: string[];        
-}
+import { ApiService, DietaryRestrictionDto } from '../../core/services/api.service';
+import {
+  findConflictingUserRestrictions,
+  formatRestrictionDisplay,
+} from '../../core/utils/allergen-matching';
 
 export interface ActiveRestrictionBadge {
   code: string;
   displayText: string;
   isTranslated: boolean;
+  isCustom: boolean;
+}
+
+export interface Recipe {
+  id: string;
+  title: string;
+  type: 'classic' | 'granny' | 'saved';
+  imageUrl: string;
+  tags: string[];
+  conflictingAllergens: string[];
+}
+
+export interface EnrichedCatalogRecipe extends Recipe {
+  matchedConflicts: ActiveRestrictionBadge[];
+  isCompatible: boolean;
 }
 
 @Component({
@@ -24,71 +35,98 @@ export interface ActiveRestrictionBadge {
   standalone: true,
   imports: [CommonModule, TranslatePipe, RouterModule],
   templateUrl: './dashboard.html',
-  styleUrl: './dashboard.scss'
+  styleUrl: './dashboard.scss',
 })
 export class Dashboard implements OnInit {
-  private router = inject(Router);
-  private authService = inject(AuthService);
-  private apiService = inject(ApiService);
+  private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
+  private readonly apiService = inject(ApiService);
+
+  public readonly isLoggedIn = this.authService.isLoggedIn;
+  private readonly restrictionCatalog = signal<Record<string, DietaryRestrictionDto>>({});
 
   public activeProfile = computed(() => {
     const user = this.authService.currentUser();
-    
-    // Eğer kullanıcı yüklenmemişse boş döndür (Guard sayesinde pek olmaz ama best practice)
+    const catalog = this.restrictionCatalog();
+
     if (!user) {
-      return { name: 'Misafir', restrictions: [] as ActiveRestrictionBadge[]};
+      return { name: 'Misafir', restrictions: [] as ActiveRestrictionBadge[] };
     }
-    // Veritabanı anahtarlarını ('gluten_free') çeviri anahtarlarına ('ALLERGENS.GLUTEN_FREE') dönüştürüyoruz
-    const formattedRestrictions: ActiveRestrictionBadge[] = user.activeAllergens.map((key) => {
-      const normalized = key.trim().toLowerCase();
 
-      if (normalized.startsWith('custom_')) {
-        const cleanedLabel = normalized.replace(/^custom_/, '').replace(/_/g, ' ');
-        return {
-          code: key,
-          displayText: cleanedLabel, // İstersen `custom: ${cleanedLabel}` yapabilirsin
-          isTranslated: false,
-        };
-      }
+    const formattedRestrictions: ActiveRestrictionBadge[] = user.activeAllergens.map((key) =>
+      formatRestrictionDisplay(key, catalog)
+    );
 
-      return {
-        code: key,
-        displayText: `ALLERGENS.${normalized.toUpperCase()}`,
-        isTranslated: true,
-      };
-    });
     return {
       name: user.name,
-      restrictions: formattedRestrictions
+      restrictions: formattedRestrictions,
     };
   });
 
   public grannysRecipes: WritableSignal<Recipe[]> = signal([]);
   public savedRecipes: WritableSignal<Recipe[]> = signal([]);
+  public deletingSavedId = signal<string | null>(null);
 
   public activeFilter: WritableSignal<'all' | 'granny' | 'classic'> = signal('all');
 
-  public filteredRecipes = computed(() => {
+  public filteredRecipes = computed<EnrichedCatalogRecipe[]>(() => {
     const filter = this.activeFilter();
     const recipes = this.grannysRecipes();
-    
-    if (filter === 'all') return recipes;
-    return recipes.filter(recipe => recipe.type === filter);
+    const userAllergens = this.authService.currentUser()?.activeAllergens ?? [];
+    const catalog = this.restrictionCatalog();
+
+    const subset =
+      filter === 'all' ? recipes : recipes.filter((recipe) => recipe.type === filter);
+
+    return subset.map((recipe) => {
+      const matchedCodes = findConflictingUserRestrictions(
+        recipe.conflictingAllergens,
+        userAllergens
+      );
+      return {
+        ...recipe,
+        matchedConflicts: matchedCodes.map((code) => formatRestrictionDisplay(code, catalog)),
+        isCompatible: matchedCodes.length === 0,
+      };
+    });
   });
 
   public activeCategoryTitle = computed(() => {
     const filter = this.activeFilter();
     switch (filter) {
-      case 'granny': return 'DASHBOARD.TITLE_GRANNIES';
-      case 'classic': return 'DASHBOARD.TITLE_CLASSICS';
-      default: return 'DASHBOARD.ALL_RECIPES';
+      case 'granny':
+        return 'DASHBOARD.TITLE_GRANNIES';
+      case 'classic':
+        return 'DASHBOARD.TITLE_CLASSICS';
+      default:
+        return 'DASHBOARD.ALL_RECIPES';
     }
   });
 
   ngOnInit(): void {
-    this.authService.syncProfileFromBackend();
+    this.loadRestrictionCatalog();
     this.loadCatalogRecipes();
-    this.loadSavedRecipes();
+    if (this.authService.isLoggedIn()) {
+      this.authService.syncProfileFromBackend();
+      this.loadSavedRecipes();
+    } else {
+      this.savedRecipes.set([]);
+    }
+  }
+
+  private loadRestrictionCatalog(): void {
+    this.apiService.getDietaryRestrictions().subscribe({
+      next: (items) => {
+        const lookup: Record<string, DietaryRestrictionDto> = {};
+        for (const item of items) {
+          lookup[item.code] = item;
+        }
+        this.restrictionCatalog.set(lookup);
+      },
+      error: (err) => {
+        console.error('Failed to load dietary restriction lookup on dashboard:', err);
+      },
+    });
   }
 
   private loadCatalogRecipes(): void {
@@ -100,6 +138,7 @@ export class Dashboard implements OnInit {
           type: item.recipeType,
           imageUrl: item.imageUrl,
           tags: item.tagKeys,
+          conflictingAllergens: item.conflictingAllergens || [],
         }));
         this.grannysRecipes.set(mapped);
       },
@@ -118,6 +157,7 @@ export class Dashboard implements OnInit {
           type: 'saved',
           imageUrl: item.imageUrl,
           tags: item.tagKeys,
+          conflictingAllergens: [],
         }));
         this.savedRecipes.set(mapped);
       },
@@ -135,14 +175,37 @@ export class Dashboard implements OnInit {
     this.router.navigate(['/profile']);
   }
 
+  public openSavedRecipe(recipe: Recipe): void {
+    this.router.navigate(['/recipe', recipe.id], {
+      queryParams: { source: 'saved' },
+    });
+  }
+
+  public deleteSavedRecipe(event: Event, recipe: Recipe): void {
+    event.stopPropagation();
+    event.preventDefault();
+    if (this.deletingSavedId() === recipe.id) return;
+
+    this.deletingSavedId.set(recipe.id);
+    this.apiService.deleteSavedRecipe(recipe.id).subscribe({
+      next: () => {
+        this.savedRecipes.update((list) => list.filter((item) => item.id !== recipe.id));
+        this.deletingSavedId.set(null);
+      },
+      error: (err) => {
+        console.error('Failed to delete saved recipe:', err);
+        this.deletingSavedId.set(null);
+      },
+    });
+  }
+
   public tryWithAI(recipe: Recipe): void {
-    // Rationale: We pass the exact database ID so the AI can pull the strict JSON structure for context.
-    this.router.navigate(['/chat'], { 
-      queryParams: { 
+    this.router.navigate(['/chat'], {
+      queryParams: {
         recipeId: recipe.id,
         recipeType: recipe.type,
-        autoPromptKey: recipe.title
-      } 
+        autoPromptKey: recipe.title,
+      },
     });
   }
 }

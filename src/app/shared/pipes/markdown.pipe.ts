@@ -10,13 +10,20 @@ export class MarkdownPipe implements PipeTransform {
 
   transform(value: string): SafeHtml {
     if (!value) return '';
-    
-    // Lightweight regex parser for bold, italics, line breaks, and simple bullet points.
-    let html = value
+
+    // Escape raw HTML entities first to prevent XSS before converting markdown tokens.
+    const escaped = value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    const html = escaped
       .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
       .replace(/\*(.*?)\*/g, '<em>$1</em>')
-      .replace(/\n/g, '<br>')
-      .replace(/^- (.*)$/gm, '• $1');
+      .replace(/^- (.*)$/gm, '• $1')
+      .replace(/\n/g, '<br>');
 
     return this.sanitizer.bypassSecurityTrustHtml(html);
   }

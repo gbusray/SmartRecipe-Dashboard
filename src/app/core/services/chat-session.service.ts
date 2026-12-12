@@ -1,21 +1,53 @@
-import { Injectable, signal, WritableSignal, inject } from '@angular/core';
+import { Injectable, effect, signal, WritableSignal, inject } from '@angular/core';
 import { ApiService, ChatSessionDto } from './api.service';
+import { AuthService } from './auth.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ChatSessionStateService {
   private readonly apiService = inject(ApiService);
+  private readonly authService = inject(AuthService);
 
   public readonly sessions: WritableSignal<ChatSessionDto[]> = signal([]);
   public readonly activeSessionId: WritableSignal<string | null> = signal(null);
 
+  private lastLoadedUserId: string | null = null;
+
+  constructor() {
+    // Automatically isolate & reload chat history whenever the authenticated user changes
+    effect(() => {
+      const user = this.authService.currentUser();
+      const loggedIn = this.authService.isLoggedIn();
+
+      if (!loggedIn || !user) {
+        this.lastLoadedUserId = null;
+        this.sessions.set([]);
+        this.activeSessionId.set(null);
+        return;
+      }
+
+      if (this.lastLoadedUserId !== user.id) {
+        this.lastLoadedUserId = user.id;
+        this.sessions.set([]);
+        this.activeSessionId.set(null);
+        this.loadSessions();
+      }
+    });
+  }
+
   public loadSessions(): void {
+    if (!this.authService.isLoggedIn() || !this.authService.getAccessToken()) {
+      this.sessions.set([]);
+      this.activeSessionId.set(null);
+      return;
+    }
+
     this.apiService.getChatSessions().subscribe({
       next: (list) => {
         this.sessions.set(list);
 
-        // Clear active selection if the current session was pruned or deleted on backend
+        // Clear active selection if the current session was pruned or belongs to another user
         const currentActiveId = this.activeSessionId();
         if (currentActiveId && !list.some((item) => item.id === currentActiveId)) {
           this.activeSessionId.set(null);
@@ -28,7 +60,6 @@ export class ChatSessionStateService {
   }
 
   public startNewChat(): void {
-    // Clear active session so Chat opens in a clean new-chat state
     this.activeSessionId.set(null);
   }
 
@@ -42,8 +73,6 @@ export class ChatSessionStateService {
       return [session, ...filtered];
     });
     this.activeSessionId.set(session.id);
-
-    // Re-sync with backend so pruned oldest sessions disappear from the UI list
     this.loadSessions();
   }
 }

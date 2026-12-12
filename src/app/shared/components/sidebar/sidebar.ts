@@ -1,7 +1,8 @@
-import { Component, signal, WritableSignal, OnInit, inject } from '@angular/core';
+import { Component, computed, signal, WritableSignal, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router'; 
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
+import { AuthService } from '../../../core/services/auth.service';
 import { ChatSessionStateService } from '../../../core/services/chat-session.service';
 
 @Component({
@@ -15,7 +16,18 @@ import { ChatSessionStateService } from '../../../core/services/chat-session.ser
 export class Sidebar implements OnInit {
   private readonly router = inject(Router);
   public readonly translate = inject(TranslateService);
+  private readonly authService = inject(AuthService);
   private readonly chatSessionState = inject(ChatSessionStateService);
+
+  public readonly isLoggedIn = this.authService.isLoggedIn;
+  public readonly currentUser = this.authService.currentUser;
+  public readonly userInitials = computed(() => {
+    const name = this.currentUser()?.name?.trim();
+    if (!name) return '';
+    const parts = name.split(/\s+/).filter(Boolean);
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  });
 
   // Controls the accordion state of the Smart Assistant menu.
   public isChatExpanded: WritableSignal<boolean> = signal(true);
@@ -30,20 +42,27 @@ export class Sidebar implements OnInit {
   // Syncs internal theme state with the DOM documentElement.
   public isDarkMode: WritableSignal<boolean> = signal(false);
 
-  // Tracks the active language for the sidebar UI.
-  public currentLang: WritableSignal<string> = signal('en');
+  // Tracks the active language for the sidebar UI (defaults to Turkish).
+  public currentLang: WritableSignal<string> = signal('tr');
 
   public ngOnInit(): void {
     // Check initial theme state on load
     this.isDarkMode.set(document.documentElement.classList.contains('dark'));
    
     // Sync initial language state with the translation service
-    const activeLang = this.translate.currentLang() || 'en';
+    const activeLang = this.translate.currentLang() || 'tr';
     this.translate.use(activeLang);
     this.currentLang.set(activeLang);
 
-    // Fetch live chat history from backend
-    this.chatSessionState.loadSessions();
+    // Keep sidebar language toggle in sync when language changes elsewhere (e.g., chat auto-detect)
+    this.translate.onLangChange.subscribe((event) => {
+      this.currentLang.set(event.lang);
+    });
+
+    // Fetch live chat history only when authenticated
+    if (this.authService.isLoggedIn()) {
+      this.chatSessionState.loadSessions();
+    }
   }
 
   // Starts a clean new chat session and navigates to /chat.

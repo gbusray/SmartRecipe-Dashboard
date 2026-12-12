@@ -1,52 +1,391 @@
 <div class="h-full overflow-y-auto p-6 md:p-10 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
-  
-  <button (click)="goBack()" class="mb-6 flex items-center gap-2 text-slate-500 hover:text-aiPurple-500 font-semibold text-sm transition-colors">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-      <line x1="19" y1="12" x2="5" y2="12"></line>
-      <polyline points="12 19 5 12 12 5"></polyline>
-    </svg>
-    {{ 'RECIPE_DETAIL.BACK' | translate }}
-  </button>
 
-  <div class="max-w-4xl mx-auto bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm">
-    <img src="https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?auto=format&fit=crop&q=80&w=1200" alt="Trileçe" class="w-full h-64 md:h-96 object-cover" />
-    
-    <div class="p-8">
-      <div class="flex items-center justify-between mb-6">
-        <h1 class="text-3xl font-extrabold text-slate-800 dark:text-slate-100">
-          {{ 'RECIPES.TRILECE' | translate }}
-        </h1>
-        <span class="px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold uppercase rounded-lg border border-slate-200 dark:border-slate-700">
-          {{ 'RECIPES.TAGS.LEGACY' | translate }}
-        </span>
-      </div>
+  <div class="max-w-4xl mx-auto">
+    <button (click)="goBack()" class="mb-6 flex items-center gap-2 text-slate-500 hover:text-aiPurple-500 font-semibold text-sm transition-colors">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      {{ 'RECIPE_DETAIL.BACK' | translate }}
+    </button>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
-        <div>
-          <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 mb-4">{{ 'RECIPE_DETAIL.INGREDIENTS' | translate }}</h2>
-          <ul class="space-y-2 text-slate-600 dark:text-slate-400">
-            <li>• {{ 'RECIPES.INGREDIENTS.MILK' | translate }}</li>
-            <li>• {{ 'RECIPES.INGREDIENTS.FLOUR' | translate }}</li>
-            <li>• {{ 'RECIPES.INGREDIENTS.SUGAR' | translate }}</li>
-          </ul>
+    @if (isLoading()) {
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-10 border border-slate-200 dark:border-slate-800 shadow-sm text-center text-sm text-slate-500 dark:text-slate-400">
+        {{ 'RECIPE_DETAIL.LOADING' | translate }}
+      </div>
+    } @else if (notFound() || !recipe()) {
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-10 border border-slate-200 dark:border-slate-800 shadow-sm text-center space-y-4">
+        <p class="text-slate-600 dark:text-slate-300 font-semibold">
+          {{ 'RECIPE_DETAIL.NOT_FOUND' | translate }}
+        </p>
+        <button (click)="goBack()" class="px-5 py-2.5 bg-aiPurple-500 text-white font-bold text-sm rounded-xl hover:bg-aiPurple-600 transition-colors">
+          {{ 'RECIPE_DETAIL.BACK' | translate }}
+        </button>
+      </div>
+    } @else if (recipe(); as rec) {
+      <div class="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="relative">
+          <img [src]="rec.imageUrl" [alt]="rec.title | translate" class="w-full h-64 md:h-96 object-cover" />
+          <div class="absolute top-4 left-4 flex flex-wrap gap-2">
+            @for (tag of rec.tagKeys; track $index) {
+              <span class="px-3 py-1 bg-white/90 dark:bg-slate-900/90 backdrop-blur text-slate-700 dark:text-slate-200 text-xs font-bold uppercase rounded-lg shadow-sm">
+                {{ tag | translate }}
+              </span>
+            }
+          </div>
+
+          @if (rec.source === 'saved') {
+            <button
+              type="button"
+              (click)="togglePhotoEditor()"
+              class="absolute top-4 right-4 px-3 py-1.5 bg-slate-900/80 hover:bg-aiPurple-500 text-white backdrop-blur text-xs font-bold rounded-xl shadow-md transition-colors flex items-center gap-1.5"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+              {{ 'RECIPE_DETAIL.CHANGE_PHOTO' | translate }}
+            </button>
+          }
         </div>
-        
-        <div>
-           <!-- Automated Allergen Warning Card -->
-           <div class="p-6 bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-800/30 rounded-2xl">
-             <h3 class="text-red-600 dark:text-red-400 font-bold mb-2 flex items-center gap-2">
-               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-               {{ 'RECIPE_DETAIL.WARNING_TITLE' | translate }}
-             </h3>
-             <p class="text-sm text-red-500/80 dark:text-red-400/80 mb-4">
-               {{ 'RECIPE_DETAIL.WARNING_DESC' | translate }}
-             </p>
-             <button (click)="adaptWithAI()" class="w-full py-2.5 bg-aiPurple-500 text-white font-bold text-sm rounded-xl hover:bg-aiPurple-600 transition-colors shadow-md">
-                {{ 'DASHBOARD.TRY_WITH_AI' | translate }}
-             </button>
-           </div>
+
+        <!-- Inline Cover Photo Uploader / URL Picker for Saved Recipes -->
+        @if (rec.source === 'saved' && isEditingPhoto()) {
+          <div class="px-6 md:px-8 py-4 bg-slate-50 dark:bg-slate-950/70 border-b border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <input
+                type="file"
+                #savedPhotoInput
+                hidden
+                accept="image/*"
+                (change)="onPhotoFileSelected($event)"
+              />
+              <button
+                type="button"
+                (click)="savedPhotoInput.click()"
+                [disabled]="isSavingPhoto()"
+                class="px-4 py-2 bg-aiPurple-500 hover:bg-aiPurple-600 text-white text-xs font-bold rounded-xl transition-colors shadow-sm shrink-0 disabled:opacity-60"
+              >
+                {{ 'RECIPE_DETAIL.UPLOAD_PHOTO' | translate }}
+              </button>
+
+              <input
+                type="url"
+                [value]="photoUrlInput()"
+                (input)="updatePhotoUrlInput($event)"
+                (keydown.enter)="savePhotoUrl()"
+                [placeholder]="'RECIPE_DETAIL.OR_IMAGE_URL' | translate"
+                class="flex-1 px-3.5 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-aiPurple-400"
+              />
+
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  (click)="savePhotoUrl()"
+                  [disabled]="isSavingPhoto() || !photoUrlInput().trim()"
+                  class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors disabled:opacity-50"
+                >
+                  {{ 'RECIPE_DETAIL.SAVE_PHOTO' | translate }}
+                </button>
+                <button
+                  type="button"
+                  (click)="togglePhotoEditor()"
+                  class="px-3 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors"
+                >
+                  {{ 'RECIPE_DETAIL.CANCEL' | translate }}
+                </button>
+              </div>
+            </div>
+
+            @if (photoErrorMsg()) {
+              <p class="text-xs font-semibold text-rose-600 dark:text-rose-400">{{ photoErrorMsg() }}</p>
+            }
+          </div>
+        }
+
+        @if (photoStatusMsg()) {
+          <div class="px-6 md:px-8 py-2.5 bg-emerald-50 dark:bg-emerald-950/40 border-b border-emerald-200 dark:border-emerald-900 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+            ✓ {{ photoStatusMsg() }}
+          </div>
+        }
+
+        <div class="p-6 md:p-8 space-y-8">
+          <!-- Title & Meta -->
+          <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-6">
+            <div>
+              <h1 class="text-2xl md:text-3xl font-extrabold text-slate-800 dark:text-slate-100">
+                {{ rec.title | translate }}
+              </h1>
+              @if (rec.servings || rec.prepTimeMin) {
+                <div class="flex items-center gap-3 text-sm text-slate-500 dark:text-slate-400 mt-2">
+                  @if (rec.servings) {
+                    <span>{{ rec.servings }} {{ 'RECIPE_DETAIL.SERVINGS' | translate }}</span>
+                  }
+                  @if (rec.servings && rec.prepTimeMin) {
+                    <span>•</span>
+                  }
+                  @if (rec.prepTimeMin) {
+                    <span>{{ rec.prepTimeMin }} {{ 'RECIPE_DETAIL.PREP_TIME' | translate }}</span>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Top Grid: Ingredients & Dynamic Dietary Status Card -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Ingredients -->
+            <div>
+              <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-4">
+                {{ 'RECIPE_DETAIL.INGREDIENTS' | translate }}
+              </h2>
+              <ul class="space-y-2.5">
+                @for (ing of ingredientsWithConflicts(); track $index) {
+                  <li
+                    class="flex items-start justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-sm"
+                    [class.bg-rose-50]="ing.isConflicting"
+                    [class.dark:bg-rose-950/30]="ing.isConflicting"
+                    [class.border-rose-200]="ing.isConflicting"
+                    [class.dark:border-rose-900]="ing.isConflicting"
+                    [class.bg-slate-50]="!ing.isConflicting"
+                    [class.dark:bg-slate-950/60]="!ing.isConflicting"
+                    [class.border-slate-200/70]="!ing.isConflicting"
+                    [class.dark:border-slate-800]="!ing.isConflicting"
+                  >
+                    <div class="min-w-0">
+                      @if (ing.i18nKey) {
+                        <span class="font-medium text-slate-800 dark:text-slate-200">{{ ing.i18nKey | translate }}</span>
+                      } @else {
+                        <span class="font-semibold text-slate-900 dark:text-slate-100">{{ ing.amount }}</span>
+                        <span class="text-slate-700 dark:text-slate-300"> {{ ing.item }}</span>
+                      }
+                      @if (ing.note) {
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ ing.note }}</p>
+                      }
+                    </div>
+
+                    @if (ing.isConflicting) {
+                      <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 shrink-0">
+                        {{ 'RECIPE_DETAIL.CONFLICT_TAG' | translate }}
+                      </span>
+                    } @else if (ing.isSubstituted) {
+                      <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 shrink-0">
+                        {{ 'RECIPE_DETAIL.SWAPPED_TAG' | translate }}
+                      </span>
+                    }
+                  </li>
+                }
+              </ul>
+            </div>
+
+            <!-- Dynamic Compatibility / Saved Vault Status Card -->
+            <div>
+              @if (rec.source === 'saved') {
+                <div class="p-6 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 rounded-2xl space-y-4">
+                  <h3 class="text-emerald-700 dark:text-emerald-300 font-bold flex items-center gap-2">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5">
+                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                      <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                    {{ 'RECIPE_DETAIL.SAVED_TITLE' | translate }}
+                  </h3>
+                  <p class="text-sm text-emerald-800/80 dark:text-emerald-200/80">
+                    {{ 'RECIPE_DETAIL.SAVED_DESC' | translate }}
+                  </p>
+
+                  @if (formattedAppliedRestrictions().length > 0) {
+                    <div class="space-y-1.5">
+                      <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                        {{ 'RECIPE_DETAIL.APPLIED_RESTRICTIONS' | translate }}:
+                      </span>
+                      <div class="flex flex-wrap gap-1.5">
+                        @for (r of formattedAppliedRestrictions(); track r.code) {
+                          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                            @if (r.isTranslated) {
+                              {{ r.displayText | translate }}
+                            } @else {
+                              {{ r.displayText }}
+                            }
+                          </span>
+                        }
+                      </div>
+                    </div>
+                  }
+
+                  <button (click)="adaptWithAI()" class="w-full py-2.5 bg-aiPurple-500 text-white font-bold text-sm rounded-xl hover:bg-aiPurple-600 transition-colors shadow-md">
+                    {{ 'RECIPE_DETAIL.ADAPT_AGAIN' | translate }}
+                  </button>
+                </div>
+              } @else if (matchedConflicts().length > 0) {
+                <div class="p-6 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 rounded-2xl space-y-4">
+                  <h3 class="text-rose-700 dark:text-rose-300 font-bold flex items-center gap-2">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="12" y1="8" x2="12" y2="12"></line>
+                      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    {{ 'RECIPE_DETAIL.WARNING_TITLE' | translate }}
+                  </h3>
+                  <p class="text-sm text-rose-700/90 dark:text-rose-300/90">
+                    {{ 'RECIPE_DETAIL.WARNING_DESC' | translate }}
+                  </p>
+                  <div class="flex flex-wrap gap-1.5">
+                    @for (conflict of matchedConflicts(); track conflict.code) {
+                      <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+                        @if (conflict.isTranslated) {
+                          {{ conflict.displayText | translate }}
+                        } @else {
+                          {{ conflict.displayText }}
+                        }
+                      </span>
+                    }
+                  </div>
+                  <button (click)="adaptWithAI()" class="w-full py-2.5 bg-aiPurple-500 text-white font-bold text-sm rounded-xl hover:bg-aiPurple-600 transition-colors shadow-md">
+                    {{ 'DASHBOARD.TRY_WITH_AI' | translate }}
+                  </button>
+                </div>
+              } @else {
+                <div class="p-6 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 rounded-2xl space-y-4">
+                  <h3 class="text-emerald-700 dark:text-emerald-300 font-bold flex items-center gap-2">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5">
+                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                      <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                    {{ 'RECIPE_DETAIL.SAFE_TITLE' | translate }}
+                  </h3>
+                  <p class="text-sm text-emerald-800/80 dark:text-emerald-200/80">
+                    {{ 'RECIPE_DETAIL.SAFE_DESC' | translate }}
+                  </p>
+                  <button (click)="adaptWithAI()" class="w-full py-2.5 bg-aiPurple-500 text-white font-bold text-sm rounded-xl hover:bg-aiPurple-600 transition-colors shadow-md">
+                    {{ 'DASHBOARD.TRY_WITH_AI' | translate }}
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Preparation Steps -->
+          @if (rec.steps.length > 0) {
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+              <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100">
+                {{ 'RECIPE_DETAIL.STEPS' | translate }}
+              </h2>
+              <ol class="space-y-3">
+                @for (step of rec.steps; track $index) {
+                  <li class="flex items-start gap-3 text-sm text-slate-700 dark:text-slate-300">
+                    <span class="w-6 h-6 rounded-full bg-aiPurple-500 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                      {{ $index + 1 }}
+                    </span>
+                    <span class="leading-relaxed">{{ step }}</span>
+                  </li>
+                }
+              </ol>
+            </div>
+          }
+
+          <!-- Saved Appliance Tips (if present) -->
+          @if (rec.applianceTips.length > 0) {
+            <div class="p-4 rounded-2xl bg-purple-50/80 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-900 space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-aiPurple-600 dark:text-purple-300">
+                {{ 'RECIPE_DETAIL.APPLIANCE_TIPS' | translate }}
+              </h3>
+              @for (tip of rec.applianceTips; track $index) {
+                <div class="space-y-1.5">
+                  <p class="text-sm font-bold text-slate-900 dark:text-slate-100">{{ tip.appliance }}:</p>
+                  @if (tip.instruction) {
+                    <p class="text-xs text-slate-600 dark:text-slate-300">{{ tip.instruction }}</p>
+                  }
+                  @if (tip.steps && tip.steps.length > 0) {
+                    <ol class="space-y-1.5 pt-0.5">
+                      @for (apStep of tip.steps; track $index) {
+                        <li class="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-200">
+                          <span class="w-4 h-4 rounded-full bg-aiPurple-500/15 text-aiPurple-600 dark:bg-purple-800/60 dark:text-purple-200 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                            {{ $index + 1 }}
+                          </span>
+                          <span>{{ apStep }}</span>
+                        </li>
+                      }
+                    </ol>
+                  }
+                </div>
+              }
+            </div>
+          }
+
+          <!-- Saved Safety Notes (if present) -->
+          @if (rec.safetyNotes.length > 0) {
+            <div class="p-4 rounded-2xl bg-amber-50/80 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-900/70 space-y-1.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                {{ 'RECIPE_DETAIL.SAFETY_NOTES' | translate }}
+              </h3>
+              <ul class="list-disc list-inside space-y-1 text-xs text-amber-900/90 dark:text-amber-200/90">
+                @for (note of rec.safetyNotes; track $index) {
+                  <li>{{ note }}</li>
+                }
+              </ul>
+            </div>
+          }
+
+          <!-- Paired / Related Recipes Quick Navigation -->
+          @if (rec.relatedRecipes.length > 0) {
+            <div class="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/25 border border-purple-200 dark:border-purple-900/80 space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-aiPurple-600 dark:text-purple-300">
+                {{ 'RECIPE_DETAIL.RELATED_RECIPES' | translate }}
+              </h3>
+              <div class="grid gap-2.5">
+                @for (rel of rec.relatedRecipes; track rel.id) {
+                  <a
+                    [routerLink]="['/recipe', rel.id]"
+                    class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border border-purple-200/70 dark:border-slate-800 hover:border-aiPurple-500 transition-all shadow-sm group"
+                  >
+                    <div class="min-w-0">
+                      <p class="text-sm font-bold text-slate-800 dark:text-slate-100 group-hover:text-aiPurple-500 transition-colors">
+                        {{ rel.titleKey | translate }}
+                      </p>
+                      @if (getRelatedSubtitle(rel); as sub) {
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                          {{ sub }}
+                        </p>
+                      }
+                    </div>
+                    <span class="px-3 py-1.5 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-aiPurple-600 dark:text-purple-300 text-xs font-bold shrink-0 group-hover:bg-aiPurple-500 group-hover:text-white transition-colors">
+                      {{ 'RECIPE_DETAIL.OPEN_RECIPE' | translate }} →
+                    </span>
+                  </a>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Recipe Source Attribution & Adaptation Note -->
+          @if (rec.sourceUrl || getSourceNote(rec)) {
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                {{ 'RECIPE_DETAIL.SOURCE_TITLE' | translate }}
+              </h3>
+              @if (getSourceNote(rec); as note) {
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {{ note }}
+                </p>
+              }
+              @if (rec.sourceUrl) {
+                <a
+                  [href]="rec.sourceUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 text-xs font-bold text-aiPurple-500 hover:text-aiPurple-600 underline underline-offset-2"
+                >
+                  {{ 'RECIPE_DETAIL.SOURCE_LINK' | translate }}
+                  @if (rec.sourceLabel) {
+                    <span>({{ rec.sourceLabel }})</span>
+                  }
+                  <span aria-hidden="true">↗</span>
+                </a>
+              }
+            </div>
+          }
         </div>
       </div>
-    </div>
+    }
   </div>
 </div>

@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, OnInit, signal, WritableSignal } f
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { switchMap } from 'rxjs';
 import { ApiService, DietaryRestrictionDto } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 
@@ -28,10 +29,19 @@ export class Profile implements OnInit {
   public userName = signal('');
   public userEmail = signal('');
   public showSuccess = signal(false);
+  public profileError = signal<string | null>(null);
   public customTagInput = signal('');
   public customTagStatus = signal<string | null>(null);
   public isAddingCustomTag = signal(false);
   public allergenSearchQuery = signal('');
+
+  // Password change form state
+  public currentPassword = signal('');
+  public newPassword = signal('');
+  public confirmNewPassword = signal('');
+  public isChangingPassword = signal(false);
+  public passwordSuccess = signal<string | null>(null);
+  public passwordError = signal<string | null>(null);
 
   public allergenList: WritableSignal<ProfileAllergen[]> = signal([]);
 
@@ -39,20 +49,29 @@ export class Profile implements OnInit {
     const query = this.allergenSearchQuery().trim().toLowerCase();
     const items = this.allergenList();
 
-    if (!query) {
-      return items;
-    }
+    const matched = !query
+      ? [...items]
+      : items.filter((item) => {
+          const label = this.getAllergenLabel(item).toLowerCase();
+          const key = item.key.toLowerCase();
+          const fallback = (item.fallbackLabel || '').toLowerCase();
+          return (
+            label.includes(query) ||
+            key.includes(query) ||
+            fallback.includes(query) ||
+            this.isOtherItem(item)
+          );
+        });
 
-    return items.filter((item) => {
-      const label = this.getAllergenLabel(item).toLowerCase();
-      const key = item.key.toLowerCase();
-      const fallback = (item.fallbackLabel || '').toLowerCase();
-      return (
-        label.includes(query) ||
-        key.includes(query) ||
-        fallback.includes(query) ||
-        this.isOtherItem(item)
-      );
+    const getPriority = (item: ProfileAllergen): number => {
+      if (this.isOtherItem(item)) return 2;
+      return item.selected ? 0 : 1;
+    };
+
+    return matched.sort((a, b) => {
+      const priorityDiff = getPriority(a) - getPriority(b);
+      if (priorityDiff !== 0) return priorityDiff;
+      return this.getAllergenLabel(a).localeCompare(this.getAllergenLabel(b), 'tr');
     });
   });
 
@@ -74,7 +93,7 @@ export class Profile implements OnInit {
 
   public isOtherItem(allergen: ProfileAllergen): boolean {
     return (
-      allergen.key.toUpperCase() === 'other' ||
+      allergen.key.toLowerCase() === 'other' ||
       allergen.translationPath === 'ALLERGENS.OTHER'
     );
   }
@@ -198,23 +217,84 @@ export class Profile implements OnInit {
     this.userEmail.set((event.target as HTMLInputElement).value);
   }
 
+  public updatePasswordField(
+    field: 'current' | 'new' | 'confirm',
+    event: Event
+  ): void {
+    const val = (event.target as HTMLInputElement).value;
+    if (field === 'current') this.currentPassword.set(val);
+    else if (field === 'new') this.newPassword.set(val);
+    else this.confirmNewPassword.set(val);
+  }
+
+  public submitChangePassword(event: Event): void {
+    event.preventDefault();
+    if (this.isChangingPassword()) return;
+
+    this.passwordError.set(null);
+    this.passwordSuccess.set(null);
+
+    const currentVal = this.currentPassword();
+    const newVal = this.newPassword();
+    const confirmVal = this.confirmNewPassword();
+
+    if (!currentVal) {
+      this.passwordError.set(this.translate.instant('PROFILE.PASSWORD_CURRENT_REQUIRED'));
+      return;
+    }
+    if (newVal.length < 6) {
+      this.passwordError.set(this.translate.instant('AUTH.ERROR_PASSWORD_SHORT'));
+      return;
+    }
+    if (newVal !== confirmVal) {
+      this.passwordError.set(this.translate.instant('AUTH.ERROR_PASSWORD_MISMATCH'));
+      return;
+    }
+
+    this.isChangingPassword.set(true);
+    this.authService.changePassword(currentVal, newVal).subscribe({
+      next: () => {
+        this.isChangingPassword.set(false);
+        this.currentPassword.set('');
+        this.newPassword.set('');
+        this.confirmNewPassword.set('');
+        this.passwordSuccess.set(this.translate.instant('PROFILE.PASSWORD_SUCCESS'));
+        setTimeout(() => this.passwordSuccess.set(null), 4000);
+      },
+      error: (err) => {
+        this.isChangingPassword.set(false);
+        this.passwordError.set(
+          err?.error?.detail || this.translate.instant('PROFILE.PASSWORD_ERROR')
+        );
+      },
+    });
+  }
+
   public saveProfile(): void {
+    this.profileError.set(null);
     const chosenAllergens = this.allergenList()
       .filter((a) => a.selected && !this.isOtherItem(a))
-      .map(a => a.key);
-    
-    this.apiService.updateRestrictions(chosenAllergens).subscribe({
-      next: (updatedProfile) => {
-        this.authService.currentUser.set({
-          name: this.userName() || updatedProfile.name,
-          email: this.userEmail() || updatedProfile.email,
-          activeAllergens: updatedProfile.activeAllergens,
-        });
-        this.showSuccess.set(true);
-        setTimeout(() => this.showSuccess.set(false), 3000);
-      },
-      error: (err) => console.error('Failed to save profile restrictions:', err),
-    });
+      .map((a) => a.key);
+
+    const cleanName = this.userName().trim();
+    const cleanEmail = this.userEmail().trim();
+
+    this.apiService
+      .updateProfile({ name: cleanName, email: cleanEmail })
+      .pipe(switchMap(() => this.apiService.updateRestrictions(chosenAllergens)))
+      .subscribe({
+        next: (updatedProfile) => {
+          this.authService.currentUser.set(updatedProfile);
+          this.showSuccess.set(true);
+          setTimeout(() => this.showSuccess.set(false), 3000);
+        },
+        error: (err) => {
+          console.error('Failed to save profile:', err);
+          this.profileError.set(
+            err?.error?.detail || this.translate.instant('AUTH.ERROR_GENERIC')
+          );
+        },
+      });
   }
 
   public logout(): void {
