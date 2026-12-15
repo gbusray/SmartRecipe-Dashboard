@@ -98,6 +98,12 @@ export class AuthService {
     );
   }
 
+  public googleLogin(idToken: string): Observable<AuthResponseDto> {
+    return this.apiService.googleLogin(idToken).pipe(
+      tap((response) => this.applyAuthResponse(response))
+    );
+  }
+
   public changePassword(
     currentPassword: string,
     newPassword: string

@@ -1,9 +1,41 @@
-import { Component, computed, inject, OnInit, signal, WritableSignal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  NgZone,
+  OnDestroy,
+  OnInit,
+  signal,
+  ViewChild,
+  WritableSignal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ApiService, DietaryRestrictionDto } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
+import { environment } from '../../../environments/environment';
+
+declare global {
+  interface Window {
+    google?: {
+      accounts?: {
+        id?: {
+          initialize: (config: {
+            client_id: string;
+            callback: (response: { credential?: string }) => void;
+          }) => void;
+          renderButton: (
+            parent: HTMLElement,
+            options: Record<string, unknown>
+          ) => void;
+        };
+      };
+    };
+  }
+}
 
 export type AuthViewMode = 'login' | 'signup' | 'forgot' | 'reset';
 
@@ -20,12 +52,20 @@ export interface SelectionAllergen {
   imports: [CommonModule, TranslatePipe],
   templateUrl: './auth.html',
 })
-export class Auth implements OnInit {
+export class Auth implements OnInit, AfterViewInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly apiService = inject(ApiService);
   private readonly authService = inject(AuthService);
   private readonly translate = inject(TranslateService);
+  private readonly ngZone = inject(NgZone);
+
+  @ViewChild('googleBtnContainer')
+  private googleBtnContainer?: ElementRef<HTMLDivElement>;
+
+  public readonly hasGoogleClientId = Boolean(environment.googleClientId?.trim());
+  private googleInitialized = false;
+  private googleRetryTimer: ReturnType<typeof setInterval> | null = null;
 
   public viewMode: WritableSignal<AuthViewMode> = signal('login');
   public returnUrl: string = '/dashboard';
@@ -86,6 +126,19 @@ export class Auth implements OnInit {
     this.loadDietaryRestrictions();
   }
 
+  public ngAfterViewInit(): void {
+    if (this.hasGoogleClientId) {
+      this.scheduleGoogleButtonRender();
+    }
+  }
+
+  public ngOnDestroy(): void {
+    if (this.googleRetryTimer !== null) {
+      clearInterval(this.googleRetryTimer);
+      this.googleRetryTimer = null;
+    }
+  }
+
   public isLoginMode(): boolean {
     return this.viewMode() === 'login';
   }
@@ -102,6 +155,9 @@ export class Auth implements OnInit {
     }
     if (mode === 'login' || mode === 'signup') {
       this.successMessage.set(null);
+      if (this.hasGoogleClientId) {
+        setTimeout(() => this.tryRenderGoogleButton(), 0);
+      }
     }
   }
 
@@ -214,6 +270,74 @@ export class Auth implements OnInit {
 
   public continueWithGoogle(): void {
     this.errorMessage.set(this.translate.instant('AUTH.GOOGLE_NOT_CONFIGURED'));
+  }
+
+  private scheduleGoogleButtonRender(): void {
+    if (this.tryRenderGoogleButton()) {
+      return;
+    }
+    let attempts = 0;
+    this.googleRetryTimer = setInterval(() => {
+      attempts += 1;
+      if (this.tryRenderGoogleButton() || attempts >= 50) {
+        if (this.googleRetryTimer !== null) {
+          clearInterval(this.googleRetryTimer);
+          this.googleRetryTimer = null;
+        }
+      }
+    }, 100);
+  }
+
+  private tryRenderGoogleButton(): boolean {
+    const gsi = window.google?.accounts?.id;
+    const container = this.googleBtnContainer?.nativeElement;
+    const clientId = environment.googleClientId?.trim();
+    if (!gsi || !container || !clientId) {
+      return false;
+    }
+
+    if (!this.googleInitialized) {
+      gsi.initialize({
+        client_id: clientId,
+        callback: (response: { credential?: string }) => {
+          this.ngZone.run(() => {
+            if (response?.credential) {
+              this.handleGoogleCredential(response.credential);
+            }
+          });
+        },
+      });
+      this.googleInitialized = true;
+    }
+
+    container.innerHTML = '';
+    gsi.renderButton(container, {
+      theme: 'outline',
+      size: 'large',
+      shape: 'pill',
+      text: 'continue_with',
+      width: 340,
+    });
+    return true;
+  }
+
+  private handleGoogleCredential(idToken: string): void {
+    if (this.isSubmitting()) return;
+    this.isSubmitting.set(true);
+    this.errorMessage.set(null);
+
+    this.authService.googleLogin(idToken).subscribe({
+      next: () => {
+        this.isSubmitting.set(false);
+        this.router.navigateByUrl(this.returnUrl);
+      },
+      error: (err) => {
+        this.isSubmitting.set(false);
+        this.errorMessage.set(
+          err?.error?.detail || this.translate.instant('AUTH.ERR_LOGIN_FAILED')
+        );
+      },
+    });
   }
 
   public submitAuth(event: Event): void {

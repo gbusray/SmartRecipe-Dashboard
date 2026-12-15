@@ -186,6 +186,10 @@ export class ApiService {
     return this.http.post<AuthResponseDto>(`${this.baseUrl}/auth/login`, payload);
   }
 
+  googleLogin(idToken: string): Observable<AuthResponseDto> {
+    return this.http.post<AuthResponseDto>(`${this.baseUrl}/auth/google`, { idToken });
+  }
+
   changePassword(payload: {
     currentPassword: string;
     newPassword: string;
