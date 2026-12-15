@@ -36,7 +36,7 @@ export interface RelatedRecipeLink {
 export interface RecipeDetailViewModel {
   id: string;
   source: 'catalog' | 'saved';
-  recipeType: 'granny' | 'classic' | 'saved';
+  recipeType: 'granny' | 'classic' | 'home_legends' | 'saved';
   title: string;
   imageUrl: string;
   tagKeys: string[];

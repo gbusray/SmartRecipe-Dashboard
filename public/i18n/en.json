@@ -125,7 +125,7 @@
   },
   "SIDEBAR": {
     "SUBTITLE": "AI DIETARY ASSISTANT",
-    "DASHBOARD": "Dietary Dashboard",
+    "DASHBOARD": "Dashboard",
     "SMART_ASSISTANT": "Smart Assistant",
     "NEW_CHAT": "New Recipe Chat",
     "RECENT": "Recent",
@@ -143,6 +143,8 @@
     "CLASSIC_IKEA_MEATBALLS": "IKEA-Style Swedish Meatballs (Dairy & Tomato Free)",
     "CLASSIC_CHOUX_PASTRY": "Choux Pastry Base (Éclair & Profiterole Dough)",
     "CLASSIC_ECLAIR_CREAM": "Éclair & All-Purpose Pastry Cream",
+    "HOME_KUNTA_KINTE": "Kunta-Kinte (Turkish Wet Chocolate Cake)",
+    "HOME_HASHASLI_REVANI": "Poppy Seed Semolina Cake (Haşhaşlı Revani)",
     "INGREDIENTS": {
       "MILK": "1 Liter Cow's Milk",
       "FLOUR": "2 Cups Wheat Flour",
@@ -155,6 +157,7 @@
       "CONTAINS_EGG": "Contains Egg",
       "CONTAINS_SESAME": "Contains Sesame",
       "CLASSIC": "Classic",
+      "HOME_LEGENDS": "Home Legends",
       "BREAD": "Bread & Bakery",
       "DESSERT": "Dessert",
       "PASTRY_BASE": "Pastry Base",
@@ -173,19 +176,26 @@
     "SAVED_VAULT": "Saved Safe Recipes",
     "ALL_RECIPES": "All Recipes",
     "TITLE_GRANNIES": "Grannies Recipes",
+    "TITLE_HOME_LEGENDS": "Home Legends",
     "TITLE_CLASSICS": "Classic Recipes",
     "TRY_WITH_AI": "Adapt with AI",
     "SAFE_FOR_PROFILE": "Safe for Your Profile",
     "NEEDS_ADAPTATION": "Needs Adaptation",
     "CONFLICTS_WITH": "Conflicts",
     "EMPTY_SAVED": "No saved safe recipes yet. Adapt any recipe in Smart Assistant and save it to your vault!",
+    "EMPTY_CATEGORY": "No recipes in this category yet — signature recipes coming soon!",
     "LOGIN_FOR_SAVED": "Sign in to view your saved safe recipes and personalized allergen compatibility.",
     "DELETE_SAVED_ARIA": "Delete saved recipe",
     "NO_RESTRICTIONS": "No active restrictions",
     "FILTERS": {
       "ALL": "All",
       "GRANNIES": "Grannies",
+      "HOME_LEGENDS": "Home Legends",
       "CLASSICS": "Classics"
+    },
+    "FILTER_DESCRIPTIONS": {
+      "GRANNIES": "Signature recipes from admin's great-grandma's, Adeviye Çevik's, recipe book",
+      "HOME_LEGENDS": "Signature recipes from admin's family and home kitchens"
     }
   },
   "RECIPE_DETAIL": {

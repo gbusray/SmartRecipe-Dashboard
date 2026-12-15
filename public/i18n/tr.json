@@ -125,7 +125,7 @@
   },
   "SIDEBAR": {
     "SUBTITLE": "AI DIETARY ASSISTANT",
-    "DASHBOARD": "Diyet Paneli",
+    "DASHBOARD": "Panel",
     "SMART_ASSISTANT": "Akıllı Asistan",
     "NEW_CHAT": "Yeni Tarif Sohbeti",
     "RECENT": "Son Kullanılanlar",
@@ -143,6 +143,8 @@
     "CLASSIC_IKEA_MEATBALLS": "IKEA Stili İsveç Köftesi (Sütsüz & Domatessiz)",
     "CLASSIC_CHOUX_PASTRY": "Şu Hamuru (Ekler & Profiterol Hamuru)",
     "CLASSIC_ECLAIR_CREAM": "Ekler & Pastacı Kreması",
+    "HOME_KUNTA_KINTE": "Kunta-Kinte (Islak Kek)",
+    "HOME_HASHASLI_REVANI": "Haşhaşlı Revani",
     "INGREDIENTS": {
       "MILK": "1 Litre İnek Sütü",
       "FLOUR": "2 Su Bardağı Buğday Unu",
@@ -155,6 +157,7 @@
       "CONTAINS_EGG": "Yumurta İçerir",
       "CONTAINS_SESAME": "Susam İçerir",
       "CLASSIC": "Klasik",
+      "HOME_LEGENDS": "Home Legends",
       "BREAD": "Ekmek & Fırın",
       "DESSERT": "Tatlı",
       "PASTRY_BASE": "Temel Hamur",
@@ -172,20 +175,27 @@
     "EDIT": "Düzenle",
     "SAVED_VAULT": "Kaydedilen Güvenli Tarifler",
     "ALL_RECIPES": "Tüm Tarifler",
-    "TITLE_GRANNIES": "Adviye'nin Tarifleri",
+    "TITLE_GRANNIES": "Adeviye'nin Tarifleri",
+    "TITLE_HOME_LEGENDS": "Home Legends",
     "TITLE_CLASSICS": "Klasik Tarifler",
     "TRY_WITH_AI": "Yapay Zeka ile Uyarla",
     "SAFE_FOR_PROFILE": "Profilinize Uygun",
     "NEEDS_ADAPTATION": "Uyarlama Gerekli",
     "CONFLICTS_WITH": "Çakışan",
     "EMPTY_SAVED": "Henüz kaydedilmiş güvenli tarifin yok. Akıllı Asistan'da bir tarifi uyarlayıp kasana ekleyebilirsin!",
+    "EMPTY_CATEGORY": "Bu kategoride henüz tarif bulunmuyor — yakında yeni özel tarifler eklenecek!",
     "LOGIN_FOR_SAVED": "Kaydedilen güvenli tariflerini ve kişisel alerjen uyumluluğunu görmek için giriş yap.",
     "DELETE_SAVED_ARIA": "Kaydedilen tarifi sil",
     "NO_RESTRICTIONS": "Aktif kısıtlama yok",
     "FILTERS": {
       "ALL": "Tümü",
-      "GRANNIES": "Adviye'nin Tarifleri",
+      "GRANNIES": "Adeviye'nin Tarifleri",
+      "HOME_LEGENDS": "Home Legends",
       "CLASSICS": "Klasikler"
+    },
+    "FILTER_DESCRIPTIONS": {
+      "GRANNIES": "Adeviye Çevik'in, adminin büyük anneannesinin, tarif defterinden esintiler.",
+      "HOME_LEGENDS": "Adminin aile ve ev mutfağından gelen özel tarifler"
     }
   },
   "RECIPE_DETAIL": {

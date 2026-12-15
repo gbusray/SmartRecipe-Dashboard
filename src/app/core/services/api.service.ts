@@ -28,7 +28,7 @@ export interface MessageResponseDto {
 export interface RecipeDto {
   id: string;
   titleKey: string;
-  recipeType: 'granny' | 'classic';
+  recipeType: 'granny' | 'classic' | 'home_legends';
   imageUrl: string;
   tagKeys: string[];
   conflictingAllergens: string[];
@@ -234,7 +234,7 @@ export class ApiService {
 
   // --- Catalog & Saved Recipes ---
 
-  getRecipes(recipeType?: 'granny' | 'classic'): Observable<RecipeDto[]> {
+  getRecipes(recipeType?: 'granny' | 'classic' | 'home_legends'): Observable<RecipeDto[]> {
     let params = new HttpParams();
     if (recipeType) {
       params = params.set('recipe_type', recipeType);

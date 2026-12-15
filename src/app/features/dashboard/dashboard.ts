@@ -16,10 +16,12 @@ export interface ActiveRestrictionBadge {
   isCustom: boolean;
 }
 
+export type CatalogFilterType = 'all' | 'granny' | 'home_legends' | 'classic';
+
 export interface Recipe {
   id: string;
   title: string;
-  type: 'classic' | 'granny' | 'saved';
+  type: 'classic' | 'granny' | 'home_legends' | 'saved';
   imageUrl: string;
   tags: string[];
   conflictingAllergens: string[];
@@ -67,7 +69,7 @@ export class Dashboard implements OnInit {
   public savedRecipes: WritableSignal<Recipe[]> = signal([]);
   public deletingSavedId = signal<string | null>(null);
 
-  public activeFilter: WritableSignal<'all' | 'granny' | 'classic'> = signal('all');
+  public activeFilter: WritableSignal<CatalogFilterType> = signal('all');
 
   public filteredRecipes = computed<EnrichedCatalogRecipe[]>(() => {
     const filter = this.activeFilter();
@@ -96,11 +98,24 @@ export class Dashboard implements OnInit {
     switch (filter) {
       case 'granny':
         return 'DASHBOARD.TITLE_GRANNIES';
+      case 'home_legends':
+        return 'DASHBOARD.TITLE_HOME_LEGENDS';
       case 'classic':
         return 'DASHBOARD.TITLE_CLASSICS';
       default:
         return 'DASHBOARD.ALL_RECIPES';
     }
+  });
+
+  public activeCategoryDescription = computed<string | null>(() => {
+    const filter = this.activeFilter();
+    if (filter === 'granny') {
+      return 'DASHBOARD.FILTER_DESCRIPTIONS.GRANNIES';
+    }
+    if (filter === 'home_legends') {
+      return 'DASHBOARD.FILTER_DESCRIPTIONS.HOME_LEGENDS';
+    }
+    return null;
   });
 
   ngOnInit(): void {
@@ -167,8 +182,29 @@ export class Dashboard implements OnInit {
     });
   }
 
-  public setFilter(filter: 'all' | 'granny' | 'classic'): void {
+  public setFilter(filter: CatalogFilterType): void {
     this.activeFilter.set(filter);
+  }
+
+  public getCategoryBadgeKey(type: Recipe['type']): string {
+    switch (type) {
+      case 'granny':
+        return 'DASHBOARD.FILTERS.GRANNIES';
+      case 'home_legends':
+        return 'DASHBOARD.FILTERS.HOME_LEGENDS';
+      default:
+        return 'DASHBOARD.FILTERS.CLASSICS';
+    }
+  }
+
+  public getCategoryTooltipKey(type: Recipe['type']): string | null {
+    if (type === 'granny') {
+      return 'DASHBOARD.FILTER_DESCRIPTIONS.GRANNIES';
+    }
+    if (type === 'home_legends') {
+      return 'DASHBOARD.FILTER_DESCRIPTIONS.HOME_LEGENDS';
+    }
+    return null;
   }
 
   public goToProfile(): void {
