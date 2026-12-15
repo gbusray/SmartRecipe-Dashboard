@@ -82,8 +82,18 @@
   <div class="sidebar__footer">
     <!-- Clean profile avatar icon (dynamic initials when signed in, sign-in link when logged out) -->
     @if (isLoggedIn()) {
-      <a [routerLink]="['/profile']" class="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/40 flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-aiPurple-400 transition-all" [title]="currentUser()?.name || 'Profile'">
-        <span class="text-green-700 dark:text-green-300 font-bold text-sm">{{ userInitials() }}</span>
+      <a [routerLink]="['/profile']" class="w-10 h-10 rounded-full overflow-hidden bg-green-100 dark:bg-green-900/40 flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-aiPurple-400 transition-all" [title]="currentUser()?.name || 'Profile'">
+        @if (currentUser()?.avatarUrl && !avatarFailed()) {
+          <img
+            [src]="currentUser()?.avatarUrl"
+            [alt]="currentUser()?.name || 'Profile'"
+            referrerpolicy="no-referrer"
+            (error)="avatarFailed.set(true)"
+            class="w-full h-full object-cover"
+          />
+        } @else {
+          <span class="text-green-700 dark:text-green-300 font-bold text-sm">{{ userInitials() }}</span>
+        }
       </a>
     } @else {
       <a [routerLink]="['/auth']" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-aiPurple-400 transition-all" aria-label="Sign in">

@@ -7,6 +7,7 @@ export interface UserProfileDto {
   id: string;
   name: string;
   email: string;
+  avatarUrl?: string | null;
   activeAllergens: string[];
 }
 

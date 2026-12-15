@@ -28,6 +28,8 @@ export class Profile implements OnInit {
 
   public userName = signal('');
   public userEmail = signal('');
+  public userAvatarUrl = computed(() => this.authService.currentUser()?.avatarUrl || null);
+  public avatarFailed = signal(false);
   public showSuccess = signal(false);
   public profileError = signal<string | null>(null);
   public customTagInput = signal('');

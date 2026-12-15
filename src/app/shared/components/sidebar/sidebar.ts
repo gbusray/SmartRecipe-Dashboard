@@ -1,4 +1,4 @@
-import { Component, computed, signal, WritableSignal, OnInit, inject } from '@angular/core';
+import { Component, computed, effect, signal, WritableSignal, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router'; 
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
@@ -21,6 +21,7 @@ export class Sidebar implements OnInit {
 
   public readonly isLoggedIn = this.authService.isLoggedIn;
   public readonly currentUser = this.authService.currentUser;
+  public readonly avatarFailed = signal(false);
   public readonly userInitials = computed(() => {
     const name = this.currentUser()?.name?.trim();
     if (!name) return '';
@@ -28,6 +29,14 @@ export class Sidebar implements OnInit {
     if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   });
+
+  constructor() {
+    effect(() => {
+      // Reset fallback flag whenever the signed-in user or avatar URL changes
+      this.currentUser()?.avatarUrl;
+      this.avatarFailed.set(false);
+    });
+  }
 
   // Controls the accordion state of the Smart Assistant menu.
   public isChatExpanded: WritableSignal<boolean> = signal(true);
