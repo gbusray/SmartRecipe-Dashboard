@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export interface UserProfileDto {
   id: string;
@@ -167,7 +168,7 @@ export interface DietaryRestrictionDto {
 })
 export class ApiService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://127.0.0.1:8000/api';
+  private readonly baseUrl = `${environment.apiOrigin}/api`;
 
   // --- Authentication ---
 
