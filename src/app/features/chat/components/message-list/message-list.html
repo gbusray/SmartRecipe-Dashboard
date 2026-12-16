@@ -219,9 +219,9 @@
                   </h4>
                   <ul class="grid sm:grid-cols-2 gap-1.5 text-sm">
                     @for (ing of recipe.ingredients; track $index) {
-                      <li class="flex items-start gap-2 px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800">
-                        <span class="font-semibold text-slate-900 dark:text-slate-100 shrink-0">{{ ing.amount }}</span>
-                        <div class="min-w-0 flex-1">
+                      <li class="flex items-start gap-2 px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 min-w-0">
+                        <span class="font-semibold text-slate-900 dark:text-slate-100 break-words">{{ ing.amount }}</span>
+                        <div class="min-w-0 flex-1 break-words">
                           <span class="text-slate-800 dark:text-slate-200">{{ ing.item }}</span>
                           @if (ing.isSubstituted) {
                             <span class="ml-1.5 inline-block px-1.5 py-0.2 rounded text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
@@ -264,20 +264,20 @@
                     {{ 'CHAT.ADAPTATION.APPLIANCE_TIPS' | translate }}
                   </h4>
                   @for (tip of recipe.applianceTips; track $index) {
-                    <div class="space-y-1.5">
-                      <p class="text-xs font-bold text-slate-900 dark:text-slate-100">
+                    <div class="space-y-2">
+                      <p class="text-sm font-bold text-slate-900 dark:text-slate-100">
                         {{ tip.appliance }}:
                       </p>
                       @if (tip.instruction) {
-                        <p class="text-xs text-slate-600 dark:text-slate-300">
+                        <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
                           {{ tip.instruction }}
                         </p>
                       }
                       @if (tip.steps && tip.steps.length > 0) {
-                        <ol class="space-y-1.5 pt-0.5">
+                        <ol class="space-y-2 pt-0.5 text-sm">
                           @for (apStep of tip.steps; track $index) {
-                            <li class="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-200">
-                              <span class="w-4 h-4 rounded-full bg-aiPurple-500/15 text-aiPurple-600 dark:bg-purple-800/60 dark:text-purple-200 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                            <li class="flex items-start gap-2.5 text-slate-700 dark:text-slate-200">
+                              <span class="w-5 h-5 rounded-full bg-aiPurple-500/15 text-aiPurple-600 dark:bg-purple-800/60 dark:text-purple-200 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                                 {{ $index + 1 }}
                               </span>
                               <span>{{ apStep }}</span>

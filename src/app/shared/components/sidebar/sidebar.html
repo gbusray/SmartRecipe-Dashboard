@@ -7,7 +7,7 @@
       <line x1="3" y1="18" x2="21" y2="18"></line>
     </svg>
   </button>
-  <h1 class="mobile-header__logo">Smart<span>Recipe</span></h1>
+  <a routerLink="/dashboard" (click)="closeMobileMenu()" class="mobile-header__logo no-underline cursor-pointer">Smart<span>Recipe</span></a>
   <div style="width: 24px;"></div>
 </div>
 
@@ -19,7 +19,7 @@
 <!-- Main off-canvas sidebar container. -->
 <aside class="sidebar" [class.sidebar--open]="isMobileMenuOpen()">
   <div class="sidebar__header">
-    <h1 class="sidebar__logo">Smart<span>Recipe</span></h1>
+    <a routerLink="/dashboard" (click)="closeMobileMenu()" class="sidebar__logo block no-underline cursor-pointer">Smart<span>Recipe</span></a>
     <span class="sidebar__subtitle">{{ 'SIDEBAR.SUBTITLE' | translate }}</span>
   </div>
 
