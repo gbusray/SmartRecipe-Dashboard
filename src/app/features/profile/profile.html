@@ -21,23 +21,23 @@
     <div class="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm">
       
       <!-- Profil Başlığı (Avatar & İsim) -->
-      <div class="p-8 pb-0 flex items-center gap-6">
-        <div class="w-20 h-20 rounded-full overflow-hidden bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 flex items-center justify-center font-bold text-3xl shadow-inner border-2 border-white dark:border-slate-800">
+      <div class="p-6 sm:p-8 pb-0 flex items-center gap-4 sm:gap-6">
+        <div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 aspect-square rounded-full overflow-hidden bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 flex items-center justify-center font-bold text-2xl sm:text-3xl shadow-inner border-2 border-white dark:border-slate-800">
           @if (userAvatarUrl() && !avatarFailed()) {
             <img
               [src]="userAvatarUrl()"
               [alt]="userName() || 'Profile'"
               referrerpolicy="no-referrer"
               (error)="avatarFailed.set(true)"
-              class="w-full h-full object-cover"
+              class="w-full h-full object-cover block"
             />
           } @else {
             {{ userName().charAt(0) | uppercase }}
           }
         </div>
-        <div>
-          <h2 class="text-2xl font-bold text-slate-800 dark:text-slate-100">{{ userName() }}</h2>
-          <p class="text-slate-500 dark:text-slate-400">{{ userEmail() }}</p>
+        <div class="min-w-0 flex-1">
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-800 dark:text-slate-100 break-words">{{ userName() }}</h2>
+          <p class="text-sm sm:text-base text-slate-500 dark:text-slate-400 break-all">{{ userEmail() }}</p>
         </div>
       </div>
       

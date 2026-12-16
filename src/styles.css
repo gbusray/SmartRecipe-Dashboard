@@ -3,5 +3,7 @@
 @tailwind utilities;
 
 body {
-  @apply bg-slate-50 text-slate-800 antialiased h-screen overflow-hidden;
+  @apply bg-slate-50 text-slate-800 antialiased overflow-hidden;
+  height: 100vh;
+  height: 100dvh;
 }

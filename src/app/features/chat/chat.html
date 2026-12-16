@@ -1,4 +1,4 @@
-<div class="flex flex-col h-full bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+<div class="flex flex-col h-full min-h-0 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
 
   <!-- Active Dietary Profile & Kitchen Appliance Context Bar -->
   <div class="px-4 sm:px-6 py-2.5 bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
@@ -76,7 +76,7 @@
 
   <!-- Empty State Welcome Screen when there are no messages. -->
   @if (messages().length === 0) {
-    <div class="flex-1 flex flex-col items-center justify-center p-6 overflow-hidden">
+    <div class="flex-1 min-h-0 flex flex-col items-center justify-center p-6 overflow-y-auto">
 
       <h2 class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 mb-2">
         {{ 'CHAT.WELCOME_TITLE' | translate }}
@@ -109,5 +109,5 @@
     </app-message-list>
   }
 
-  <app-message-input (send)="handleSendMessage($event)" [prefillText]="activePrefill()"></app-message-input>
+  <app-message-input class="shrink-0" (send)="handleSendMessage($event)" [prefillText]="activePrefill()"></app-message-input>
 </div>
