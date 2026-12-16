@@ -139,7 +139,11 @@ export class MessageList implements OnChanges, OnDestroy {
       if (this.isTyping) {
         const loadingEl = container.querySelector<HTMLElement>('[data-loading-card="true"]');
         if (loadingEl) {
-          container.scrollTop = Math.max(0, loadingEl.offsetTop - 16);
+          const top =
+            container.scrollTop +
+            (loadingEl.getBoundingClientRect().top - container.getBoundingClientRect().top) -
+            16;
+          container.scrollTop = Math.max(0, top);
           return;
         }
       }
@@ -149,7 +153,11 @@ export class MessageList implements OnChanges, OnDestroy {
       if (lastMsg?.sender === 'ai') {
         const aiEl = container.querySelector<HTMLElement>(`[data-msg-index="${lastIdx}"]`);
         if (aiEl) {
-          container.scrollTop = Math.max(0, aiEl.offsetTop - 16);
+          const top =
+            container.scrollTop +
+            (aiEl.getBoundingClientRect().top - container.getBoundingClientRect().top) -
+            16;
+          container.scrollTop = Math.max(0, top);
           return;
         }
       }

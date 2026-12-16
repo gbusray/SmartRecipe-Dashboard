@@ -59,6 +59,7 @@ export class Chat implements OnInit {
   ];
 
   public activePrefill = signal<string>('');
+  public isMobileProfileExpanded = signal<boolean>(false);
   public hiddenRecipeContext = signal<{ id: string; type: string } | null>(null);
   public savingMessageId = signal<string | null>(null);
   public savedMessageIds = signal<Set<string>>(new Set());
@@ -163,6 +164,10 @@ export class Chat implements OnInit {
 
   public setAppliance(mode: KitchenApplianceMode): void {
     this.selectedAppliance.set(mode);
+  }
+
+  public toggleMobileProfile(): void {
+    this.isMobileProfileExpanded.update((v) => !v);
   }
 
   public goToProfile(): void {
