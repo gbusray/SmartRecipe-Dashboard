@@ -1,6 +1,7 @@
 <div #scrollContainer class="h-full overflow-y-auto p-4 sm:p-6 space-y-6">
   @for (msg of messages; track msg.id || $index) {
     <div
+      [attr.data-msg-index]="$index"
       class="flex w-full"
       [class.justify-end]="msg.sender === 'user'"
       [class.justify-start]="msg.sender === 'ai'"
@@ -333,7 +334,7 @@
   }
 
   @if (isTyping) {
-    <div class="flex w-full justify-start" role="status" aria-live="polite">
+    <div data-loading-card="true" class="flex w-full justify-start" role="status" aria-live="polite">
       <div class="w-full max-w-[95%] sm:max-w-[82%] px-5 py-4 rounded-2xl rounded-bl-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
 
         <!-- Live Staged Loading Status Header -->

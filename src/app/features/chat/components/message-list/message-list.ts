@@ -68,7 +68,7 @@ export class MessageList implements OnChanges, OnDestroy {
     }
 
     if (changes['messages'] || changes['isTyping']) {
-      this.scrollToBottom();
+      this.adjustScrollPosition();
     }
   }
 
@@ -131,12 +131,30 @@ export class MessageList implements OnChanges, OnDestroy {
     this.loadingStageIndex.set(0);
   }
 
-  private scrollToBottom(): void {
+  private adjustScrollPosition(): void {
     setTimeout(() => {
-      if (this.scrollContainer) {
-        const el = this.scrollContainer.nativeElement;
-        el.scrollTop = el.scrollHeight;
+      const container = this.scrollContainer?.nativeElement;
+      if (!container) return;
+
+      if (this.isTyping) {
+        const loadingEl = container.querySelector<HTMLElement>('[data-loading-card="true"]');
+        if (loadingEl) {
+          container.scrollTop = Math.max(0, loadingEl.offsetTop - 16);
+          return;
+        }
       }
+
+      const lastIdx = this.messages.length - 1;
+      const lastMsg = lastIdx >= 0 ? this.messages[lastIdx] : null;
+      if (lastMsg?.sender === 'ai') {
+        const aiEl = container.querySelector<HTMLElement>(`[data-msg-index="${lastIdx}"]`);
+        if (aiEl) {
+          container.scrollTop = Math.max(0, aiEl.offsetTop - 16);
+          return;
+        }
+      }
+
+      container.scrollTop = container.scrollHeight;
     }, 0);
   }
 }
