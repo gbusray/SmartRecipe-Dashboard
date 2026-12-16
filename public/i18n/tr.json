@@ -170,7 +170,8 @@
   },
   "DASHBOARD": {
     "GREETING": "Diyet Paneli",
-    "SUBTITLE": "Güvenli profillerinizi yönetin ve uyarlanabilir tarifleri keşfedin.",
+    "SUBTITLE": "Alerjen ve intolerans hassasiyetine uygun günlük tariflere ve güvenli alternatiflere kolayca ulaş; istersen Airfryer ve Thermomix uyumlu adımlarla hazırla.",
+    "AI_AUTH_NOTICE": "Kişiselleştirilmiş yapay zeka tarif ve uyarlama özelliklerini kullanmak için hesabına giriş yapman veya kayıt olman yeterli.",
     "ACTIVE_PROFILE": "Aktif Kısıtlamalar",
     "EDIT": "Düzenle",
     "SAVED_VAULT": "Kaydedilen Güvenli Tarifler",

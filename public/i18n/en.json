@@ -170,7 +170,8 @@
   },
   "DASHBOARD": {
     "GREETING": "Dietary Dashboard",
-    "SUBTITLE": "Manage your safe profiles and explore AI-adaptable recipes.",
+    "SUBTITLE": "Discover allergen- and intolerance-friendly daily recipes and safe swaps with ease, including optional Airfryer- and Thermomix-compatible steps.",
+    "AI_AUTH_NOTICE": "Signing up or logging in is required to access personalized AI recipe and adaptation features.",
     "ACTIVE_PROFILE": "Active Restrictions",
     "EDIT": "Edit",
     "SAVED_VAULT": "Saved Safe Recipes",
