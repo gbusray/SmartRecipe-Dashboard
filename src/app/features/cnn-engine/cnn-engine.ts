@@ -39,6 +39,110 @@ export interface CnnBenchmarkModel {
 
 const STORAGE_CNN_MODEL_KEY = 'smartrecipe_cnn_model';
 
+const FOOD_101_TR_LABELS: Record<string, string> = {
+  apple_pie: 'Elmalı Turta',
+  baby_back_ribs: 'Fırında Kaburga',
+  baklava: 'Baklava',
+  beef_carpaccio: 'Dana Carpaccio',
+  beef_tartare: 'Dana Tartar',
+  beet_salad: 'Pancar Salatası',
+  beignets: 'Beignet (Fransız Pişisi)',
+  bibimbap: 'Bibimbap',
+  bread_pudding: 'Ekmek Pudingi',
+  breakfast_burrito: 'Kahvaltılık Burrito',
+  bruschetta: 'Bruschetta',
+  caesar_salad: 'Sezar Salata',
+  cannoli: 'Cannoli',
+  caprese_salad: 'Caprese Salata',
+  carrot_cake: 'Havuçlu Kek',
+  ceviche: 'Ceviche',
+  cheesecake: 'Cheesecake',
+  cheese_plate: 'Peynir Tabağı',
+  chicken_curry: 'Köri Soslu Tavuk',
+  chicken_quesadilla: 'Tavuklu Quesadilla',
+  chicken_wings: 'Tavuk Kanat',
+  chocolate_cake: 'Çikolatalı Pasta',
+  chocolate_mousse: 'Çikolatalı Mus',
+  churros: 'Churros',
+  clam_chowder: 'İstiridye Çorbası',
+  club_sandwich: 'Kulüp Sandviç',
+  crab_cakes: 'Yengeç Köftesi',
+  creme_brulee: 'Krem Brüle',
+  croque_madame: 'Croque Madame',
+  cup_cakes: 'Cupcake',
+  deviled_eggs: 'Dolgulu Yumurta',
+  donuts: 'Donut',
+  dumplings: 'Mantı / Dumpling',
+  edamame: 'Edamame',
+  eggs_benedict: 'Eggs Benedict',
+  escargots: 'Salyangoz (Escargot)',
+  falafel: 'Falafel',
+  filet_mignon: 'Bonfile (Filet Mignon)',
+  fish_and_chips: 'Balık ve Patates Kızartması',
+  foie_gras: 'Kaz Ciğeri (Foie Gras)',
+  french_fries: 'Patates Kızartması',
+  french_onion_soup: 'Fransız Soğan Çorbası',
+  french_toast: 'Yumurtalı Ekmek (French Toast)',
+  fried_calamari: 'Kalamar Tava',
+  fried_rice: 'Kızarmış Pilav',
+  frozen_yogurt: 'Dondurulmuş Yoğurt',
+  garlic_bread: 'Sarımsaklı Ekmek',
+  gnocchi: 'Gnocchi',
+  greek_salad: 'Yunan Salatası',
+  grilled_cheese_sandwich: 'Izgara Peynirli Tost',
+  grilled_salmon: 'Izgara Somon',
+  guacamole: 'Guacamole',
+  gyoza: 'Gyoza',
+  hamburger: 'Hamburger',
+  hot_and_sour_soup: 'Acılı Ekşili Çorba',
+  hot_dog: 'Sosisli Sandviç',
+  huevos_rancheros: 'Huevos Rancheros',
+  hummus: 'Humus',
+  ice_cream: 'Dondurma',
+  lasagna: 'Lazanya',
+  lobster_bisque: 'Istakoz Çorbası',
+  lobster_roll_sandwich: 'Istakozlu Sandviç',
+  macaroni_and_cheese: 'Fırın Makarna (Mac & Cheese)',
+  macarons: 'Makaron',
+  miso_soup: 'Miso Çorbası',
+  mussels: 'Midye',
+  nachos: 'Nachos',
+  omelette: 'Omlet',
+  onion_rings: 'Soğan Halkası',
+  oysters: 'İstiridye',
+  pad_thai: 'Pad Thai',
+  paella: 'Paella',
+  pancakes: 'Pankek',
+  panna_cotta: 'Panna Cotta',
+  peking_duck: 'Pekin Ördeği',
+  pho: 'Pho Çorbası',
+  pizza: 'Pizza',
+  pork_chop: 'Domuz Pirzola',
+  poutine: 'Poutine',
+  prime_rib: 'Fırında Antrikot',
+  pulled_pork_sandwich: 'Tiftik Etli Sandviç',
+  ramen: 'Ramen',
+  ravioli: 'Ravioli',
+  red_velvet_cake: 'Red Velvet Pasta',
+  risotto: 'Risotto',
+  samosa: 'Samosa Böreği',
+  sashimi: 'Sashimi',
+  scallops: 'Deniz Tarağı',
+  seaweed_salad: 'Deniz Yosunu Salatası',
+  shrimp_and_grits: 'Karides ve Mısır Lapası',
+  spaghetti_bolognese: 'Spagetti Bolonez',
+  spaghetti_carbonara: 'Spagetti Carbonara',
+  spring_rolls: 'Çin Böreği (Spring Roll)',
+  steak: 'Biftek',
+  strawberry_shortcake: 'Çilekli Pasta',
+  sushi: 'Suşi',
+  tacos: 'Taco',
+  takoyaki: 'Takoyaki',
+  tiramisu: 'Tiramisu',
+  tuna_tartare: 'Ton Balığı Tartar',
+  waffles: 'Waffle',
+};
+
 @Component({
   selector: 'app-cnn-engine',
   standalone: true,
@@ -213,11 +317,22 @@ export class CnnEngine implements OnInit {
   }
 
   public formatClassLabel(raw: string): string {
-    return (raw || '')
+    const key = (raw || '').trim().toLowerCase();
+    const isTr = (this.translate.currentLang() || 'tr').toLowerCase().startsWith('tr');
+    if (isTr && FOOD_101_TR_LABELS[key]) {
+      return FOOD_101_TR_LABELS[key];
+    }
+    return key
       .split('_')
       .filter(Boolean)
       .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
       .join(' ');
+  }
+
+  public formatPercentText(confidence: number): string {
+    const val = Math.round(confidence * 1000) / 10;
+    const isTr = (this.translate.currentLang() || 'tr').toLowerCase().startsWith('tr');
+    return isTr ? `%${val}` : `${val}%`;
   }
 
   public formatConfidencePercent(confidence: number): number {
