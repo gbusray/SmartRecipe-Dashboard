@@ -290,10 +290,14 @@
     "PASSWORD_ERROR": "Could not update password. Please verify your current password."
   },
   "CNN_ENGINE": {
-    "LAB_TAG": "CNN Architecture Lab • Locked Selector",
-    "TITLE": "CNN Engine — Food-101 Benchmark",
+    "LAB_TAG": "Vision AI • Model Selection",
+    "TITLE": "CNN Chooser",
+    "INTRO": "Choose which vision AI model identifies dishes when you upload a food photo in chat. The selected model recognizes the meal so the assistant can safely adapt the recipe to your dietary profile.",
     "DATASET": "Food-101 (101 classes, 25,250 validation samples)",
     "PROTOCOL": "10 epochs • Frozen Backbone (Feature Extractor) • Adam (lr=0.001) • CrossEntropyLoss",
+    "BENCHMARK_TITLE": "Detailed Architecture Benchmark",
+    "BENCHMARK_SUBTITLE": "Technical validation metrics recorded across candidate Food-101 backbones.",
+    "FUTURE_NOTE": "Future Dataset Note: Once all candidate models finish benchmarking, the top-performing architecture can be fine-tuned on additional custom or regional cuisine datasets to expand recognition accuracy.",
     "TABLE": {
       "MACRO_F1": "Macro F1",
       "VAL_LOSS": "Val Loss",
@@ -301,10 +305,26 @@
       "SPEED": "Speed"
     },
     "SELECTOR": {
-      "TITLE": "Active Inference Model Selector",
-      "SUBTITLE": "Currently inactive — model selection will unlock once training & checkpoint integration are completed.",
+      "TITLE": "Active Chat Vision Model",
+      "SUBTITLE": "Models with ready checkpoints can be activated immediately for food photo recognition in chat.",
+      "STATUS_READY": "Active Selection Enabled",
       "STATUS_LOCKED": "Coming Soon • Locked",
-      "CARD_LOCKED": "Locked"
+      "CARD_ACTIVE": "Active",
+      "CARD_READY": "Select",
+      "CARD_LOCKED": "Training"
+    },
+    "TEST_BOX": {
+      "TITLE": "Live Multi-Model Comparison Lab",
+      "SUBTITLE": "Upload a single dish photo to run all loaded CNN models side by side and inspect their predictions and confidence scores.",
+      "UPLOAD_BTN": "Choose Food Photo",
+      "OR_URL": "Or paste image URL (https://...)",
+      "RUN_BTN": "Run All Models",
+      "RUNNING": "Running models...",
+      "EMPTY_HINT": "Select a photo or paste an image URL above to compare active models.",
+      "TOP_PREDICTION": "Top Prediction",
+      "CONFIDENCE": "Confidence",
+      "TOP_3": "Top-3 Predictions",
+      "ERR_FAILED": "Could not run multi-model comparison for this image."
     },
     "MODELS": {
       "RESNET50": {

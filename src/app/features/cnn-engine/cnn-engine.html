@@ -1,6 +1,6 @@
 <div
-  class="h-full overflow-y-auto p-6 md:p-10 bg-gradient-to-br from-emerald-50/70 via-slate-50 to-purple-50/80 dark:from-slate-950 dark:via-slate-950 dark:to-purple-950/30 transition-colors duration-300">
-  <div class="max-w-6xl mx-auto space-y-8">
+  class="h-full overflow-y-auto p-5 sm:p-6 md:p-10 bg-gradient-to-br from-emerald-50/70 via-slate-50 to-purple-50/80 dark:from-slate-950 dark:via-slate-950 dark:to-purple-950/30 transition-colors duration-300">
+  <div class="max-w-6xl mx-auto space-y-7">
 
     <!-- Top Navigation & Dataset Pill -->
     <div class="flex flex-wrap items-center justify-between gap-3">
@@ -20,7 +20,7 @@
       </span>
     </div>
 
-    <!-- Hero Header Card -->
+    <!-- 1. Concise Hero Header ("CNN Chooser") -->
     <header
       class="rounded-3xl p-6 md:p-8 bg-white/90 dark:bg-slate-900/90 border border-purple-100 dark:border-slate-800 shadow-sm relative overflow-hidden">
       <div
@@ -41,110 +41,15 @@
           {{ 'CNN_ENGINE.TITLE' | translate }}
         </h1>
 
-        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-          {{ 'CNN_ENGINE.PROTOCOL' | translate }}
+        <p class="text-sm text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
+          {{ 'CNN_ENGINE.INTRO' | translate }}
         </p>
       </div>
     </header>
 
-    <!-- Colorful Architecture Benchmark Cards -->
-    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-      @for (model of models(); track model.id) {
-      <article [class.border-purple-200]="model.tone === 'purple'" [class.from-purple-50/70]="model.tone === 'purple'"
-        [class.to-white]="model.tone === 'purple'" [class.border-emerald-200]="model.tone === 'emerald'"
-        [class.from-emerald-50/70]="model.tone === 'emerald'" [class.to-white]="model.tone === 'emerald'"
-        [class.border-lime-200]="model.tone === 'lime'" [class.from-lime-50/70]="model.tone === 'lime'"
-        [class.to-white]="model.tone === 'lime'" [class.border-fuchsia-200]="model.tone === 'fuchsia'"
-        [class.from-fuchsia-50/70]="model.tone === 'fuchsia'" [class.to-white]="model.tone === 'fuchsia'"
-        [class.border-rose-200]="model.tone === 'rose'" [class.from-rose-50/70]="model.tone === 'rose'"
-        [class.to-white]="model.tone === 'rose'"
-        class="rounded-3xl p-6 bg-gradient-to-b dark:from-slate-900 dark:to-slate-900/95 dark:border-slate-800 border shadow-sm flex flex-col justify-between gap-5 transition-all hover:-translate-y-0.5 hover:shadow-md">
-
-        <div class="space-y-3">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <h2 class="text-lg font-extrabold text-slate-800 dark:text-slate-100">
-                {{ model.name }}
-              </h2>
-              <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">
-                {{ ('CNN_ENGINE.MODELS.' + model.i18nKey + '.PARADIGM') | translate }}
-              </p>
-            </div>
-
-            <span [class.bg-purple-100]="model.tone === 'purple'" [class.text-purple-800]="model.tone === 'purple'"
-              [class.dark:bg-purple-900/45]="model.tone === 'purple'"
-              [class.dark:text-purple-200]="model.tone === 'purple'" [class.bg-emerald-100]="model.tone === 'emerald'"
-              [class.text-emerald-800]="model.tone === 'emerald'"
-              [class.dark:bg-emerald-900/45]="model.tone === 'emerald'"
-              [class.dark:text-emerald-200]="model.tone === 'emerald'" [class.bg-lime-100]="model.tone === 'lime'"
-              [class.text-lime-800]="model.tone === 'lime'" [class.dark:bg-lime-900/45]="model.tone === 'lime'"
-              [class.dark:text-lime-200]="model.tone === 'lime'" [class.bg-fuchsia-100]="model.tone === 'fuchsia'"
-              [class.text-fuchsia-800]="model.tone === 'fuchsia'"
-              [class.dark:bg-fuchsia-900/45]="model.tone === 'fuchsia'"
-              [class.dark:text-fuchsia-200]="model.tone === 'fuchsia'" [class.bg-rose-100]="model.tone === 'rose'"
-              [class.text-rose-800]="model.tone === 'rose'" [class.dark:bg-rose-900/45]="model.tone === 'rose'"
-              [class.dark:text-rose-200]="model.tone === 'rose'"
-              class="px-3 py-1 rounded-xl text-sm font-black shrink-0">
-              {{ model.top1Accuracy }}
-            </span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5 pt-1 text-xs">
-            <div
-              class="rounded-2xl bg-white/80 dark:bg-slate-950/60 p-2.5 border border-slate-200/60 dark:border-slate-800/80">
-              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                {{ 'CNN_ENGINE.TABLE.MACRO_F1' | translate }}
-              </span>
-              <span class="font-bold text-slate-700 dark:text-slate-200">{{ model.macroF1 }}</span>
-            </div>
-
-            <div
-              class="rounded-2xl bg-white/80 dark:bg-slate-950/60 p-2.5 border border-slate-200/60 dark:border-slate-800/80">
-              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                {{ 'CNN_ENGINE.TABLE.VAL_LOSS' | translate }}
-              </span>
-              <span class="font-bold text-slate-700 dark:text-slate-200">{{ model.valLoss }}</span>
-            </div>
-
-            <div
-              class="rounded-2xl bg-white/80 dark:bg-slate-950/60 p-2.5 border border-slate-200/60 dark:border-slate-800/80">
-              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                {{ 'CNN_ENGINE.TABLE.WEIGHT_SIZE' | translate }}
-              </span>
-              <span class="font-bold text-slate-700 dark:text-slate-200">{{ model.weightSize }}</span>
-            </div>
-
-            <div
-              class="rounded-2xl bg-white/80 dark:bg-slate-950/60 p-2.5 border border-slate-200/60 dark:border-slate-800/80">
-              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                {{ 'CNN_ENGINE.TABLE.SPEED' | translate }}
-              </span>
-              <span class="font-bold text-emerald-700 dark:text-emerald-300">{{ model.inferenceSpeed }}</span>
-            </div>
-          </div>
-
-          <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-            {{ ('CNN_ENGINE.MODELS.' + model.i18nKey + '.SUMMARY') | translate }}
-          </p>
-        </div>
-
-        <div class="pt-2 border-t border-slate-200/60 dark:border-slate-800/80">
-          <span [class.bg-purple-100/90]="model.tone === 'purple'" [class.text-purple-800]="model.tone === 'purple'"
-            [class.bg-emerald-100/90]="model.tone === 'emerald'" [class.text-emerald-800]="model.tone === 'emerald'"
-            [class.bg-lime-100/90]="model.tone === 'lime'" [class.text-lime-800]="model.tone === 'lime'"
-            [class.bg-fuchsia-100/90]="model.tone === 'fuchsia'" [class.text-fuchsia-800]="model.tone === 'fuchsia'"
-            [class.bg-rose-100/90]="model.tone === 'rose'" [class.text-rose-800]="model.tone === 'rose'"
-            class="inline-block px-2.5 py-1 text-[11px] font-bold rounded-lg dark:bg-slate-800 dark:text-slate-200">
-            {{ ('CNN_ENGINE.MODELS.' + model.i18nKey + '.NOTE') | translate }}
-          </span>
-        </div>
-      </article>
-      }
-    </section>
-
-    <!-- Locked / Passive Model Selector -->
+    <!-- 2. Active Model Selector (Immediately Below Intro) -->
     <section
-      class="bg-white/95 dark:bg-slate-900 rounded-3xl p-6 md:p-8 border border-purple-100 dark:border-slate-800 shadow-sm">
+      class="bg-white/95 dark:bg-slate-900 rounded-3xl p-6 md:p-7 border border-purple-100 dark:border-slate-800 shadow-sm">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <div>
           <h2 class="text-lg font-extrabold text-slate-800 dark:text-slate-100">
@@ -156,32 +61,276 @@
         </div>
 
         <span
-          class="self-start sm:self-auto px-3.5 py-1 text-[11px] font-bold rounded-full bg-purple-100 dark:bg-purple-900/35 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/40">
-          {{ 'CNN_ENGINE.SELECTOR.STATUS_LOCKED' | translate }}
+          class="self-start sm:self-auto px-3.5 py-1 text-[11px] font-bold rounded-full bg-emerald-100 dark:bg-emerald-900/35 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/40">
+          {{ 'CNN_ENGINE.SELECTOR.STATUS_READY' | translate }}
         </span>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         @for (model of models(); track model.id) {
-        <button type="button" disabled aria-disabled="true" (click)="onSelectorClick(model)"
-          [class.border-purple-200]="model.tone === 'purple'" [class.bg-purple-50/60]="model.tone === 'purple'"
-          [class.border-emerald-200]="model.tone === 'emerald'" [class.bg-emerald-50/60]="model.tone === 'emerald'"
-          [class.border-lime-200]="model.tone === 'lime'" [class.bg-lime-50/60]="model.tone === 'lime'"
-          [class.border-fuchsia-200]="model.tone === 'fuchsia'" [class.bg-fuchsia-50/60]="model.tone === 'fuchsia'"
-          [class.border-rose-200]="model.tone === 'rose'" [class.bg-rose-50/60]="model.tone === 'rose'"
-          class="text-left p-4 rounded-2xl border dark:border-slate-800 dark:bg-slate-950/60 opacity-75 cursor-not-allowed select-none">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-xs text-slate-700 dark:text-slate-300">{{ model.name }}</span>
-            <span
-              class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/90 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shadow-2xs">
-              {{ 'CNN_ENGINE.SELECTOR.CARD_LOCKED' | translate }}
-            </span>
-          </div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
-            {{ ('CNN_ENGINE.MODELS.' + model.i18nKey + '.NOTE') | translate }}
-          </p>
-        </button>
+          <button
+            type="button"
+            [disabled]="!model.selectable"
+            (click)="onSelectorClick(model)"
+            [class.ring-2]="selectedModelId() === model.id"
+            [class.ring-aiPurple-500]="selectedModelId() === model.id"
+            [class.border-aiPurple-400]="selectedModelId() === model.id"
+            [class.bg-purple-50/80]="selectedModelId() === model.id"
+            [class.dark:bg-purple-950/35]="selectedModelId() === model.id"
+            [class.opacity-60]="!model.selectable"
+            [class.cursor-not-allowed]="!model.selectable"
+            [class.cursor-pointer]="model.selectable"
+            [class.hover:border-aiPurple-300]="model.selectable"
+            class="text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 transition-all select-none">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-xs text-slate-800 dark:text-slate-100">{{ model.name }}</span>
+              @if (selectedModelId() === model.id) {
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500 text-white shadow-2xs">
+                  {{ 'CNN_ENGINE.SELECTOR.CARD_ACTIVE' | translate }}
+                </span>
+              } @else if (model.selectable) {
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 text-aiPurple-600 dark:text-purple-300 border border-purple-200 dark:border-purple-700">
+                  {{ 'CNN_ENGINE.SELECTOR.CARD_READY' | translate }}
+                </span>
+              } @else {
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                  {{ 'CNN_ENGINE.SELECTOR.CARD_LOCKED' | translate }}
+                </span>
+              }
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
+              {{ model.top1Accuracy }} • {{ ('CNN_ENGINE.MODELS.' + model.i18nKey + '.NOTE') | translate }}
+            </p>
+          </button>
         }
+      </div>
+    </section>
+
+    <!-- 3. Mini Multi-Model Live Comparison Box (For Thesis & Testing) -->
+    <section
+      class="bg-white/95 dark:bg-slate-900 rounded-3xl p-6 md:p-7 border border-emerald-100 dark:border-slate-800 shadow-sm space-y-5">
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-800 dark:text-slate-100">
+          {{ 'CNN_ENGINE.TEST_BOX.TITLE' | translate }}
+        </h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          {{ 'CNN_ENGINE.TEST_BOX.SUBTITLE' | translate }}
+        </p>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <input
+          type="file"
+          #cnnTestFileInput
+          hidden
+          accept="image/*"
+          (change)="onTestPhotoSelected($event)"
+        />
+        <button
+          type="button"
+          (click)="cnnTestFileInput.click()"
+          class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 transition-colors shrink-0">
+          {{ 'CNN_ENGINE.TEST_BOX.UPLOAD_BTN' | translate }}
+        </button>
+
+        <input
+          type="url"
+          [value]="testImageUrlInput()"
+          (input)="updateUrlInput($event)"
+          (keydown.enter)="runMultiModelComparison()"
+          [placeholder]="'CNN_ENGINE.TEST_BOX.OR_URL' | translate"
+          class="flex-1 px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-aiPurple-400"
+        />
+
+        <button
+          type="button"
+          (click)="runMultiModelComparison()"
+          [disabled]="isComparing() || (!testImageSource() && !testImageUrlInput().trim())"
+          class="px-5 py-2.5 bg-aiPurple-500 hover:bg-aiPurple-600 text-white text-xs font-bold rounded-xl shadow-sm transition-colors shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">
+          @if (isComparing()) {
+            {{ 'CNN_ENGINE.TEST_BOX.RUNNING' | translate }}
+          } @else {
+            {{ 'CNN_ENGINE.TEST_BOX.RUN_BTN' | translate }}
+          }
+        </button>
+      </div>
+
+      @if (compareError()) {
+        <div class="px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-700 dark:text-rose-300">
+          {{ compareError() }}
+        </div>
+      }
+
+      <!-- Preview + Side-by-Side Predictions -->
+      @if (testImageSource() || compareResults().length > 0) {
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start pt-1">
+          @if (testImageSource()) {
+            <div class="md:col-span-4 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950">
+              <img [src]="testImageSource()!" alt="CNN test input" class="block w-full h-52 object-cover" />
+            </div>
+          }
+
+          <div [class.md:col-span-8]="testImageSource()" [class.md:col-span-12]="!testImageSource()" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            @for (res of compareResults(); track res.modelId) {
+              <div class="rounded-2xl p-4 bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-extrabold text-sm text-slate-800 dark:text-slate-100">{{ res.modelName }}</span>
+                  <span class="text-[11px] font-mono text-slate-400">{{ res.inferenceMs }} ms</span>
+                </div>
+
+                <div>
+                  <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    {{ 'CNN_ENGINE.TEST_BOX.TOP_PREDICTION' | translate }}
+                  </span>
+                  <div class="flex items-baseline justify-between gap-2 mt-0.5">
+                    <span class="text-base font-extrabold text-aiPurple-600 dark:text-purple-300">
+                      {{ formatClassLabel(res.predictedClass) }}
+                    </span>
+                    <span class="text-sm font-black text-emerald-600 dark:text-emerald-400">
+                      %{{ formatConfidencePercent(res.confidence) }}
+                    </span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden mt-1.5">
+                    <div
+                      class="h-full rounded-full bg-gradient-to-r from-aiPurple-500 to-emerald-500 transition-all"
+                      [style.width.%]="formatConfidencePercent(res.confidence)">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-1 border-t border-slate-200/70 dark:border-slate-800 space-y-1">
+                  <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    {{ 'CNN_ENGINE.TEST_BOX.TOP_3' | translate }}
+                  </span>
+                  @for (pred of res.topPredictions; track $index) {
+                    <div class="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
+                      <span>{{ $index + 1 }}. {{ formatClassLabel(pred.label) }}</span>
+                      <span class="font-semibold">%{{ formatConfidencePercent(pred.confidence) }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      } @else {
+        <p class="text-xs text-slate-400 dark:text-slate-500 italic">
+          {{ 'CNN_ENGINE.TEST_BOX.EMPTY_HINT' | translate }}
+        </p>
+      }
+    </section>
+
+    <!-- 4. Detailed Architecture Benchmark Cards & Protocol (Moved to Bottom) -->
+    <section class="space-y-4 pt-2">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-800 dark:text-slate-100">
+            {{ 'CNN_ENGINE.BENCHMARK_TITLE' | translate }}
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            {{ 'CNN_ENGINE.BENCHMARK_SUBTITLE' | translate }} • {{ 'CNN_ENGINE.PROTOCOL' | translate }}
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        @for (model of models(); track model.id) {
+          <article [class.border-purple-200]="model.tone === 'purple'" [class.from-purple-50/70]="model.tone === 'purple'"
+            [class.to-white]="model.tone === 'purple'" [class.border-emerald-200]="model.tone === 'emerald'"
+            [class.from-emerald-50/70]="model.tone === 'emerald'" [class.to-white]="model.tone === 'emerald'"
+            [class.border-lime-200]="model.tone === 'lime'" [class.from-lime-50/70]="model.tone === 'lime'"
+            [class.to-white]="model.tone === 'lime'" [class.border-fuchsia-200]="model.tone === 'fuchsia'"
+            [class.from-fuchsia-50/70]="model.tone === 'fuchsia'" [class.to-white]="model.tone === 'fuchsia'"
+            [class.border-rose-200]="model.tone === 'rose'" [class.from-rose-50/70]="model.tone === 'rose'"
+            [class.to-white]="model.tone === 'rose'"
+            class="rounded-3xl p-6 bg-gradient-to-b dark:from-slate-900 dark:to-slate-900/95 dark:border-slate-800 border shadow-sm flex flex-col justify-between gap-5 transition-all hover:-translate-y-0.5 hover:shadow-md">
+
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h3 class="text-lg font-extrabold text-slate-800 dark:text-slate-100">
+                    {{ model.name }}
+                  </h3>
+                  <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+                    {{ ('CNN_ENGINE.MODELS.' + model.i18nKey + '.PARADIGM') | translate }}
+                  </p>
+                </div>
+
+                <span [class.bg-purple-100]="model.tone === 'purple'" [class.text-purple-800]="model.tone === 'purple'"
+                  [class.dark:bg-purple-900/45]="model.tone === 'purple'"
+                  [class.dark:text-purple-200]="model.tone === 'purple'" [class.bg-emerald-100]="model.tone === 'emerald'"
+                  [class.text-emerald-800]="model.tone === 'emerald'"
+                  [class.dark:bg-emerald-900/45]="model.tone === 'emerald'"
+                  [class.dark:text-emerald-200]="model.tone === 'emerald'" [class.bg-lime-100]="model.tone === 'lime'"
+                  [class.text-lime-800]="model.tone === 'lime'" [class.dark:bg-lime-900/45]="model.tone === 'lime'"
+                  [class.dark:text-lime-200]="model.tone === 'lime'" [class.bg-fuchsia-100]="model.tone === 'fuchsia'"
+                  [class.text-fuchsia-800]="model.tone === 'fuchsia'"
+                  [class.dark:bg-fuchsia-900/45]="model.tone === 'fuchsia'"
+                  [class.dark:text-fuchsia-200]="model.tone === 'fuchsia'" [class.bg-rose-100]="model.tone === 'rose'"
+                  [class.text-rose-800]="model.tone === 'rose'" [class.dark:bg-rose-900/45]="model.tone === 'rose'"
+                  [class.dark:text-rose-200]="model.tone === 'rose'"
+                  class="px-3 py-1 rounded-xl text-sm font-black shrink-0">
+                  {{ model.top1Accuracy }}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 pt-1 text-xs">
+                <div
+                  class="rounded-2xl bg-white/80 dark:bg-slate-950/60 p-2.5 border border-slate-200/60 dark:border-slate-800/80">
+                  <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    {{ 'CNN_ENGINE.TABLE.MACRO_F1' | translate }}
+                  </span>
+                  <span class="font-bold text-slate-700 dark:text-slate-200">{{ model.macroF1 }}</span>
+                </div>
+
+                <div
+                  class="rounded-2xl bg-white/80 dark:bg-slate-950/60 p-2.5 border border-slate-200/60 dark:border-slate-800/80">
+                  <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    {{ 'CNN_ENGINE.TABLE.VAL_LOSS' | translate }}
+                  </span>
+                  <span class="font-bold text-slate-700 dark:text-slate-200">{{ model.valLoss }}</span>
+                </div>
+
+                <div
+                  class="rounded-2xl bg-white/80 dark:bg-slate-950/60 p-2.5 border border-slate-200/60 dark:border-slate-800/80">
+                  <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    {{ 'CNN_ENGINE.TABLE.WEIGHT_SIZE' | translate }}
+                  </span>
+                  <span class="font-bold text-slate-700 dark:text-slate-200">{{ model.weightSize }}</span>
+                </div>
+
+                <div
+                  class="rounded-2xl bg-white/80 dark:bg-slate-950/60 p-2.5 border border-slate-200/60 dark:border-slate-800/80">
+                  <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    {{ 'CNN_ENGINE.TABLE.SPEED' | translate }}
+                  </span>
+                  <span class="font-bold text-emerald-700 dark:text-emerald-300">{{ model.inferenceSpeed }}</span>
+                </div>
+              </div>
+
+              <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                {{ ('CNN_ENGINE.MODELS.' + model.i18nKey + '.SUMMARY') | translate }}
+              </p>
+            </div>
+
+            <div class="pt-2 border-t border-slate-200/60 dark:border-slate-800/80">
+              <span [class.bg-purple-100/90]="model.tone === 'purple'" [class.text-purple-800]="model.tone === 'purple'"
+                [class.bg-emerald-100/90]="model.tone === 'emerald'" [class.text-emerald-800]="model.tone === 'emerald'"
+                [class.bg-lime-100/90]="model.tone === 'lime'" [class.text-lime-800]="model.tone === 'lime'"
+                [class.bg-fuchsia-100/90]="model.tone === 'fuchsia'" [class.text-fuchsia-800]="model.tone === 'fuchsia'"
+                [class.bg-rose-100/90]="model.tone === 'rose'" [class.text-rose-800]="model.tone === 'rose'"
+                class="inline-block px-2.5 py-1 text-[11px] font-bold rounded-lg dark:bg-slate-800 dark:text-slate-200">
+                {{ ('CNN_ENGINE.MODELS.' + model.i18nKey + '.NOTE') | translate }}
+              </span>
+            </div>
+          </article>
+        }
+      </div>
+
+      <!-- Future Dataset / Fine-Tuning Note -->
+      <div class="rounded-2xl p-4 bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+        {{ 'CNN_ENGINE.FUTURE_NOTE' | translate }}
       </div>
     </section>
 

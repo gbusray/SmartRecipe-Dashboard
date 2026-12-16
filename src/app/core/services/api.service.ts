@@ -164,6 +164,33 @@ export interface DietaryRestrictionDto {
   description: string | null;
 }
 
+export interface CnnModelInfoDto {
+  id: string;
+  name: string;
+  available: boolean;
+  weightsFile?: string | null;
+  imageSize: number;
+}
+
+export interface CnnPredictionItemDto {
+  label: string;
+  confidence: number;
+}
+
+export interface CnnModelComparisonResultDto {
+  modelId: string;
+  modelName: string;
+  weightsFile: string;
+  predictedClass: string;
+  confidence: number;
+  topPredictions: CnnPredictionItemDto[];
+  inferenceMs: number;
+}
+
+export interface CnnCompareResponseDto {
+  results: CnnModelComparisonResultDto[];
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -303,5 +330,18 @@ export class ApiService {
       `${this.baseUrl}/chat/sessions/${sessionId}/messages`,
       payload
     );
+  }
+
+  // --- CNN Model Registry & Multi-Model Comparison ---
+
+  getCnnModels(): Observable<CnnModelInfoDto[]> {
+    return this.http.get<CnnModelInfoDto[]>(`${this.baseUrl}/cnn/models`);
+  }
+
+  compareCnnModels(imageSource: string, topK = 3): Observable<CnnCompareResponseDto> {
+    return this.http.post<CnnCompareResponseDto>(`${this.baseUrl}/cnn/compare`, {
+      imageSource,
+      topK,
+    });
   }
 }

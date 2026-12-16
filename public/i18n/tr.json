@@ -290,10 +290,14 @@
     "PASSWORD_ERROR": "Şifre güncellenemedi. Mevcut şifreni kontrol et."
   },
   "CNN_ENGINE": {
-    "LAB_TAG": "CNN Mimari Laboratuvarı • Kilitli Seçici",
-    "TITLE": "CNN Motoru — Food-101 Kıyaslaması",
+    "LAB_TAG": "Görüntü İşleme • Model Seçimi",
+    "TITLE": "CNN Chooser",
+    "INTRO": "Sohbete yemek fotoğrafı yüklediğinizde yemeğin ne olduğunu tanıyan yapay zeka modelini buradan seçebilirsiniz. Seçili aktif model, fotoğrafınızı analiz edip tarifi diyet kısıtlamalarınıza göre güvenle uyarlamak için kullanılır.",
     "DATASET": "Food-101 (101 sınıf, 25.250 doğrulama görseli)",
     "PROTOCOL": "10 epoch • Dondurulmuş Omurga (Feature Extractor) • Adam (lr=0.001) • CrossEntropyLoss",
+    "BENCHMARK_TITLE": "Detaylı Mimari Kıyaslama Metrikleri",
+    "BENCHMARK_SUBTITLE": "Aday Food-101 omurgaları için kaydedilen teknik doğrulama ve performans metrikleri.",
+    "FUTURE_NOTE": "Gelecek Veri Seti Notu: Tüm kıyaslama süreci tamamlandığında en başarılı mimari, farklı veya bölgesel mutfak veri setleriyle yeniden eğitilerek (fine-tuning) daha geniş yemek çeşitliliğine uyarlanacaktır.",
     "TABLE": {
       "MACRO_F1": "Makro F1",
       "VAL_LOSS": "Doğrulama Kaybı",
@@ -301,10 +305,26 @@
       "SPEED": "Hız"
     },
     "SELECTOR": {
-      "TITLE": "Aktif Çıkarım Modeli Seçici",
-      "SUBTITLE": "Şu an pasif — dış eğitim ve ağırlık entegrasyonu tamamlandığında model seçimi açılacak.",
+      "TITLE": "Aktif Sohbet Görüntü Modeli",
+      "SUBTITLE": "Ağırlık dosyası hazır olan modelleri hemen seçip sohbet fotoğraf analizinde aktif olarak kullanabilirsiniz.",
+      "STATUS_READY": "Model Seçimi Aktif",
       "STATUS_LOCKED": "Yakında • Kilitli",
-      "CARD_LOCKED": "Kilitli"
+      "CARD_ACTIVE": "Aktif",
+      "CARD_READY": "Seç",
+      "CARD_LOCKED": "Eğitiliyor"
+    },
+    "TEST_BOX": {
+      "TITLE": "Canlı Çoklu-Model Karşılaştırma Kutusu",
+      "SUBTITLE": "Tek bir yemek fotoğrafı yükleyerek hazır tüm CNN modellerini aynı anda çalıştırın; tahminlerini ve doğruluk oranlarını karşılaştırın.",
+      "UPLOAD_BTN": "Yemek Fotoğrafı Seç",
+      "OR_URL": "Veya görsel URL'si yapıştırın (https://...)",
+      "RUN_BTN": "Tüm Modelleri Çalıştır",
+      "RUNNING": "Modeller çalıştırılıyor...",
+      "EMPTY_HINT": "Karşılaştırma için yukarıdan bir yemek fotoğrafı seçin veya URL girin.",
+      "TOP_PREDICTION": "En Güçlü Tahmin",
+      "CONFIDENCE": "Doğruluk Oranı",
+      "TOP_3": "İlk 3 Tahmin",
+      "ERR_FAILED": "Bu görsel için çoklu-model karşılaştırması çalıştırılamadı."
     },
     "MODELS": {
       "RESNET50": {
