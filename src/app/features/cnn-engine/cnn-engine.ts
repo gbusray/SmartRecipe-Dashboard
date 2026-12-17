@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -237,6 +237,10 @@ export class CnnEngine implements OnInit {
       selectable: false,
     },
   ]);
+
+  public readonly selectorModels = computed(() =>
+    this.models().filter((m) => m.id !== 'vgg16')
+  );
 
   public ngOnInit(): void {
     const saved = localStorage.getItem(STORAGE_CNN_MODEL_KEY) as CnnArchitectureId | null;

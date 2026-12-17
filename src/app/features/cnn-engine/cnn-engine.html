@@ -66,8 +66,8 @@
         </span>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        @for (model of models(); track model.id) {
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        @for (model of selectorModels(); track model.id) {
           <button
             type="button"
             [disabled]="!model.selectable"
