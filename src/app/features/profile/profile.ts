@@ -37,7 +37,9 @@ export class Profile implements OnInit {
   public isAddingCustomTag = signal(false);
   public allergenSearchQuery = signal('');
 
-  // Password change form state
+  // Password create/change form state
+  public hasPassword = computed(() => this.authService.currentUser()?.hasPassword !== false);
+  public isPasswordFormOpen = signal(false);
   public currentPassword = signal('');
   public newPassword = signal('');
   public confirmNewPassword = signal('');
@@ -229,6 +231,11 @@ export class Profile implements OnInit {
     else this.confirmNewPassword.set(val);
   }
 
+  public togglePasswordForm(): void {
+    this.isPasswordFormOpen.update((v) => !v);
+    this.passwordError.set(null);
+  }
+
   public submitChangePassword(event: Event): void {
     event.preventDefault();
     if (this.isChangingPassword()) return;
@@ -236,11 +243,12 @@ export class Profile implements OnInit {
     this.passwordError.set(null);
     this.passwordSuccess.set(null);
 
+    const requiresCurrent = this.hasPassword();
     const currentVal = this.currentPassword();
     const newVal = this.newPassword();
     const confirmVal = this.confirmNewPassword();
 
-    if (!currentVal) {
+    if (requiresCurrent && !currentVal) {
       this.passwordError.set(this.translate.instant('PROFILE.PASSWORD_CURRENT_REQUIRED'));
       return;
     }
@@ -254,13 +262,18 @@ export class Profile implements OnInit {
     }
 
     this.isChangingPassword.set(true);
-    this.authService.changePassword(currentVal, newVal).subscribe({
+    this.authService.changePassword(requiresCurrent ? currentVal : null, newVal).subscribe({
       next: () => {
         this.isChangingPassword.set(false);
         this.currentPassword.set('');
         this.newPassword.set('');
         this.confirmNewPassword.set('');
-        this.passwordSuccess.set(this.translate.instant('PROFILE.PASSWORD_SUCCESS'));
+        this.authService.syncProfileFromBackend();
+        this.passwordSuccess.set(
+          this.translate.instant(
+            requiresCurrent ? 'PROFILE.PASSWORD_SUCCESS' : 'PROFILE.PASSWORD_CREATED_SUCCESS'
+          )
+        );
         setTimeout(() => this.passwordSuccess.set(null), 4000);
       },
       error: (err) => {

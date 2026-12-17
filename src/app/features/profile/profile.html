@@ -55,6 +55,103 @@
               <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wide">{{ 'PROFILE.EMAIL' | translate }}</label>
               <input type="email" [value]="userEmail()" (input)="updateEmail($event)" class="w-full px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-aiPurple-400 transition-all" />
             </div>
+
+            <!-- Inline Create / Change Password Toggle & Accordion right below Email -->
+            <div class="pt-2">
+              <button
+                type="button"
+                (click)="togglePasswordForm()"
+                class="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200/80 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 transition-colors"
+              >
+                <span class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-aiPurple-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                  {{ (hasPassword() ? 'PROFILE.CHANGE_PASSWORD_TITLE' : 'PROFILE.CREATE_PASSWORD_TITLE') | translate }}
+                </span>
+                <svg
+                  class="w-4 h-4 text-slate-400 transition-transform duration-200"
+                  [class.rotate-180]="isPasswordFormOpen()"
+                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                >
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+
+              @if (passwordSuccess()) {
+                <div class="mt-3 px-3.5 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                  {{ passwordSuccess() }}
+                </div>
+              }
+
+              @if (isPasswordFormOpen()) {
+                <div class="mt-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-3">
+                  <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    {{ (hasPassword() ? 'PROFILE.CHANGE_PASSWORD_SUBTITLE' : 'PROFILE.CREATE_PASSWORD_SUBTITLE') | translate }}
+                  </p>
+
+                  @if (passwordError()) {
+                    <div class="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-700 dark:text-rose-300">
+                      {{ passwordError() }}
+                    </div>
+                  }
+
+                  <form (submit)="submitChangePassword($event)" class="space-y-3">
+                    @if (hasPassword()) {
+                      <div>
+                        <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wide">
+                          {{ 'PROFILE.CURRENT_PASSWORD' | translate }}
+                        </label>
+                        <input
+                          type="password"
+                          required
+                          [value]="currentPassword()"
+                          (input)="updatePasswordField('current', $event)"
+                          class="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-aiPurple-400 transition-all"
+                        />
+                      </div>
+                    }
+
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wide">
+                        {{ 'PROFILE.NEW_PASSWORD' | translate }}
+                      </label>
+                      <input
+                        type="password"
+                        required
+                        minlength="6"
+                        [value]="newPassword()"
+                        (input)="updatePasswordField('new', $event)"
+                        class="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-aiPurple-400 transition-all"
+                      />
+                    </div>
+
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wide">
+                        {{ 'PROFILE.CONFIRM_NEW_PASSWORD' | translate }}
+                      </label>
+                      <input
+                        type="password"
+                        required
+                        minlength="6"
+                        [value]="confirmNewPassword()"
+                        (input)="updatePasswordField('confirm', $event)"
+                        class="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-aiPurple-400 transition-all"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      [disabled]="isChangingPassword()"
+                      class="w-full px-4 py-2.5 bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 dark:hover:bg-slate-600 text-white font-bold rounded-xl transition-colors shadow-sm text-xs uppercase tracking-wider disabled:opacity-60"
+                    >
+                      {{ (hasPassword() ? 'PROFILE.CHANGE_PASSWORD_BTN' : 'PROFILE.CREATE_PASSWORD_BTN') | translate }}
+                    </button>
+                  </form>
+                </div>
+              }
+            </div>
           </div>
         </div>
         
@@ -173,80 +270,5 @@
       </button>
     </div>
 
-    <!-- Güvenlik / Şifre Değiştirme Bölümü -->
-    <div class="p-8 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/30">
-      <h3 class="font-bold text-lg text-slate-800 dark:text-slate-100 mb-1">
-        {{ 'PROFILE.CHANGE_PASSWORD_TITLE' | translate }}
-      </h3>
-      <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
-        {{ 'PROFILE.CHANGE_PASSWORD_SUBTITLE' | translate }}
-      </p>
-
-      @if (passwordError()) {
-        <div class="mb-4 px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-700 dark:text-rose-300">
-          {{ passwordError() }}
-        </div>
-      }
-
-      @if (passwordSuccess()) {
-        <div class="mb-4 px-3.5 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-          {{ passwordSuccess() }}
-        </div>
-      }
-
-      <form (submit)="submitChangePassword($event)" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wide">
-            {{ 'PROFILE.CURRENT_PASSWORD' | translate }}
-          </label>
-          <input
-            type="password"
-            required
-            [value]="currentPassword()"
-            (input)="updatePasswordField('current', $event)"
-            class="w-full px-4 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-aiPurple-400 transition-all"
-          />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wide">
-            {{ 'PROFILE.NEW_PASSWORD' | translate }}
-          </label>
-          <input
-            type="password"
-            required
-            minlength="6"
-            [value]="newPassword()"
-            (input)="updatePasswordField('new', $event)"
-            class="w-full px-4 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-aiPurple-400 transition-all"
-          />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wide">
-            {{ 'PROFILE.CONFIRM_NEW_PASSWORD' | translate }}
-          </label>
-          <input
-            type="password"
-            required
-            minlength="6"
-            [value]="confirmNewPassword()"
-            (input)="updatePasswordField('confirm', $event)"
-            class="w-full px-4 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-aiPurple-400 transition-all"
-          />
-        </div>
-
-        <div class="md:col-span-3 flex justify-end pt-1">
-          <button
-            type="submit"
-            [disabled]="isChangingPassword()"
-            class="w-full sm:w-auto px-6 py-2.5 bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 dark:hover:bg-slate-600 text-white font-bold rounded-xl transition-colors shadow-sm text-xs uppercase tracking-wider disabled:opacity-60"
-          >
-            {{ 'PROFILE.CHANGE_PASSWORD_BTN' | translate }}
-          </button>
-        </div>
-      </form>
-    </div>
   </div>
-</div>
 </div>

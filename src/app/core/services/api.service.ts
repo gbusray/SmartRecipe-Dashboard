@@ -8,6 +8,7 @@ export interface UserProfileDto {
   name: string;
   email: string;
   avatarUrl?: string | null;
+  hasPassword?: boolean;
   activeAllergens: string[];
 }
 
@@ -219,7 +220,7 @@ export class ApiService {
   }
 
   changePassword(payload: {
-    currentPassword: string;
+    currentPassword?: string | null;
     newPassword: string;
   }): Observable<MessageResponseDto> {
     return this.http.put<MessageResponseDto>(`${this.baseUrl}/auth/change-password`, payload);

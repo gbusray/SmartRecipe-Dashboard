@@ -13,6 +13,7 @@ export interface UserProfile {
   name: string;
   email: string;
   avatarUrl?: string | null;
+  hasPassword?: boolean;
   activeAllergens: string[];
 }
 
@@ -106,7 +107,7 @@ export class AuthService {
   }
 
   public changePassword(
-    currentPassword: string,
+    currentPassword: string | null,
     newPassword: string
   ): Observable<MessageResponseDto> {
     return this.apiService.changePassword({ currentPassword, newPassword });
