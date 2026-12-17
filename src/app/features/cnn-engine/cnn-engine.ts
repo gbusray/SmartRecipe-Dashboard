@@ -156,7 +156,7 @@ export class CnnEngine implements OnInit {
   private readonly apiService = inject(ApiService);
   private readonly translate = inject(TranslateService);
 
-  public readonly selectedModelId: WritableSignal<CnnArchitectureId> = signal('resnet50');
+  public readonly selectedModelId: WritableSignal<CnnArchitectureId> = signal('efficientnetb1');
 
   // Multi-model live comparison test box state
   public readonly testImageSource = signal<string | null>(null);

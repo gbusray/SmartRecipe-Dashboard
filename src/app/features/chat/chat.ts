@@ -328,7 +328,7 @@ export class Chat implements OnInit {
 
     const activeLang: 'tr' | 'en' = isTurkish ? 'tr' : this.getActiveLanguage();
     const restrictionHints = this.activeRestrictions();
-    const selectedCnnModel = localStorage.getItem('smartrecipe_cnn_model') || 'resnet50';
+    const selectedCnnModel = localStorage.getItem('smartrecipe_cnn_model') || 'efficientnetb1';
     const preferences = {
       appliance: this.selectedAppliance(),
       cnnModel: selectedCnnModel,
