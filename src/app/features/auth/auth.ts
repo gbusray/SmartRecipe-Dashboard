@@ -256,9 +256,12 @@ export class Auth implements OnInit, AfterViewInit, OnDestroy {
       case 'password':
         this.password.set(value);
         break;
-      case 'resetCode':
-        this.resetCode.set(value);
+      case 'resetCode': {
+        const sanitized = value.replace(/\D/g, '').slice(0, 6);
+        (event.target as HTMLInputElement).value = sanitized;
+        this.resetCode.set(sanitized);
         break;
+      }
       case 'newPassword':
         this.newPassword.set(value);
         break;
