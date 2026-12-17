@@ -358,9 +358,9 @@
       },
       "DENSENET121": {
         "PARADIGM": "Yoğun Özellik Tekrarı",
-        "SUMMARY": "10 epoch dondurulmuş omurgada %60.25 doğruluk verdi; 70 epoch fine-tuning eğitimi henüz tamamlanmadı.",
-        "NOTE": "10 Ep: %60.25 • 70 Ep bekleniyor",
-        "EP70_STATUS": "Henüz tamamlanmadı"
+        "SUMMARY": "10 epoch'ta %60.25 vermişti; 70 epoch fine-tuning ile %84.91 doğrulama başarısına ve 0.5849 val loss'a yükseldi.",
+        "NOTE": "70 Ep: %84.91 • Yoğun özellik tekrarı",
+        "EP70_STATUS": "Early stop: Epoch 47 (749 dk)"
       },
       "VGG16": {
         "PARADIGM": "Klasik Düz CNN (Artık Bağlantısız)",

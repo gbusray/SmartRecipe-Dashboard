@@ -358,9 +358,9 @@
       },
       "DENSENET121": {
         "PARADIGM": "Dense Feature Reuse",
-        "SUMMARY": "Scored 60.25% with frozen layers at 10 epochs; 70-epoch fine-tuning run is not finished yet.",
-        "NOTE": "10 Ep: 60.25% • 70 Ep pending",
-        "EP70_STATUS": "Not finished yet"
+        "SUMMARY": "Improved from 60.25% at 10 epochs to 84.91% validation accuracy (0.5849 val loss) after 70-epoch fine-tuning.",
+        "NOTE": "70 Ep: 84.91% • Dense feature reuse",
+        "EP70_STATUS": "Early stop: Epoch 47 (749m)"
       },
       "VGG16": {
         "PARADIGM": "Plain CNN (No Skip Connections)",
