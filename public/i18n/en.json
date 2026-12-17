@@ -301,15 +301,19 @@
     "TITLE": "CNN Chooser",
     "INTRO": "Choose which vision AI model identifies dishes when you upload a food photo in chat. The selected model recognizes the meal so the assistant can safely adapt the recipe to your dietary profile.",
     "DATASET": "Food-101 (101 classes, 25,250 validation samples)",
-    "PROTOCOL": "10 epochs • Frozen Backbone (Feature Extractor) • Adam (lr=0.001) • CrossEntropyLoss",
+    "PROTOCOL": "10 Epochs (Frozen Backbone) & 70 Epochs (Fine-Tuned) • Food-101",
     "BENCHMARK_TITLE": "Detailed Architecture Benchmark",
-    "BENCHMARK_SUBTITLE": "Technical validation metrics recorded across candidate Food-101 backbones.",
+    "BENCHMARK_SUBTITLE": "Side-by-side validation metrics for 10-epoch frozen backbone and 70-epoch fine-tuning.",
     "FUTURE_NOTE": "Future Dataset Note: Once all candidate models finish benchmarking, the top-performing architecture can be fine-tuned on additional custom or regional cuisine datasets to expand recognition accuracy.",
     "TABLE": {
+      "EPOCH_70_BADGE": "70 Epochs (Fine-Tuned)",
+      "EPOCH_10_BADGE": "10 Epochs (Frozen)",
+      "VAL_ACC": "Val Acc",
+      "TRAIN_ACC": "Train Acc",
       "MACRO_F1": "Macro F1",
       "VAL_LOSS": "Val Loss",
-      "WEIGHT_SIZE": "Weight Size",
-      "SPEED": "Speed"
+      "WEIGHT_SIZE": "Weights",
+      "EARLY_STOP": "Status / Time"
     },
     "SELECTOR": {
       "TITLE": "Active Chat Vision Model",
@@ -336,28 +340,33 @@
     "MODELS": {
       "RESNET50": {
         "PARADIGM": "Residual / Skip Connection",
-        "SUMMARY": "Highest accuracy and balanced macro F1 score across the benchmark.",
-        "NOTE": "Accuracy leader • Cloud API candidate"
+        "SUMMARY": "Led the 10-epoch frozen baseline (%67.12) and reached %85.20 validation accuracy after 70-epoch fine-tuning.",
+        "NOTE": "70 Ep: %85.20 • Strong classic backbone",
+        "EP70_STATUS": "Early stop: Epoch 44 (696m)"
       },
       "EFFICIENTNETB1": {
         "PARADIGM": "Compound Scaling",
-        "SUMMARY": "Near-ResNet accuracy with much smaller footprint and faster inference.",
-        "NOTE": "Efficiency balance • Fine-tuning candidate"
+        "SUMMARY": "Clear 70-epoch fine-tuning leader with 88.42% validation accuracy and the lowest val loss (0.4532).",
+        "NOTE": "70 Ep Leader: 88.42% • Lowest loss",
+        "EP70_STATUS": "Early stop: Epoch 30 (352m)"
       },
       "MOBILENETV3": {
         "PARADIGM": "Depthwise Separable Conv + SE",
-        "SUMMARY": "Lightest weight footprint and highest throughput for low-latency scenarios.",
-        "NOTE": "Fast / low-latency candidate"
+        "SUMMARY": "Despite the lightest weight footprint, 70-epoch fine-tuning jumped to 85.89%, outperforming ResNet-50.",
+        "NOTE": "70 Ep #2: 85.89% • Fastest & lightest",
+        "EP70_STATUS": "Early stop: Epoch 31 (284m)"
       },
       "DENSENET121": {
         "PARADIGM": "Dense Feature Reuse",
-        "SUMMARY": "Maximizes feature reuse; recall stayed more limited with frozen layers.",
-        "NOTE": "Feature-reuse benchmark"
+        "SUMMARY": "Scored 60.25% with frozen layers at 10 epochs; 70-epoch fine-tuning run is not finished yet.",
+        "NOTE": "10 Ep: 60.25% • 70 Ep pending",
+        "EP70_STATUS": "Not finished yet"
       },
       "VGG16": {
         "PARADIGM": "Plain CNN (No Skip Connections)",
-        "SUMMARY": "Heavy parameter load and lack of skip connections trailed modern backbones.",
-        "NOTE": "Classic baseline reference"
+        "SUMMARY": "Scored 48.70% at 10 epochs; 70-epoch fine-tuning plateaued at 0.99% and was stopped around epoch 23.",
+        "NOTE": "Classic baseline • Fine-tune plateau",
+        "EP70_STATUS": "Stopped ~Epoch 23 (8h 26m)"
       }
     }
   }

@@ -301,15 +301,19 @@
     "TITLE": "CNN Chooser",
     "INTRO": "Sohbete yemek fotoğrafı yüklediğinizde yemeğin ne olduğunu tanıyan yapay zeka modelini buradan seçebilirsiniz. Seçili aktif model, fotoğrafınızı analiz edip tarifi diyet kısıtlamalarınıza göre güvenle uyarlamak için kullanılır.",
     "DATASET": "Food-101 (101 sınıf, 25.250 doğrulama görseli)",
-    "PROTOCOL": "10 epoch • Dondurulmuş Omurga (Feature Extractor) • Adam (lr=0.001) • CrossEntropyLoss",
+    "PROTOCOL": "10 Epoch (Dondurulmuş Omurga) & 70 Epoch (Fine-Tuned) • Food-101",
     "BENCHMARK_TITLE": "Detaylı Mimari Kıyaslama Metrikleri",
-    "BENCHMARK_SUBTITLE": "Aday Food-101 omurgaları için kaydedilen teknik doğrulama ve performans metrikleri.",
+    "BENCHMARK_SUBTITLE": "10 epoch dondurulmuş omurga ve 70 epoch fine-tuning sonuçlarının tam karşılaştırması.",
     "FUTURE_NOTE": "Gelecek Veri Seti Notu: Tüm kıyaslama süreci tamamlandığında en başarılı mimari, farklı veya bölgesel mutfak veri setleriyle yeniden eğitilerek (fine-tuning) daha geniş yemek çeşitliliğine uyarlanacaktır.",
     "TABLE": {
+      "EPOCH_70_BADGE": "70 Epoch (Fine-Tuned)",
+      "EPOCH_10_BADGE": "10 Epoch (Frozen)",
+      "VAL_ACC": "Val Acc",
+      "TRAIN_ACC": "Train Acc",
       "MACRO_F1": "Makro F1",
-      "VAL_LOSS": "Doğrulama Kaybı",
-      "WEIGHT_SIZE": "Ağırlık Boyutu",
-      "SPEED": "Hız"
+      "VAL_LOSS": "Val Loss",
+      "WEIGHT_SIZE": "Ağırlık",
+      "EARLY_STOP": "Durum / Süre"
     },
     "SELECTOR": {
       "TITLE": "Aktif Sohbet Görüntü Modeli",
@@ -336,28 +340,33 @@
     "MODELS": {
       "RESNET50": {
         "PARADIGM": "Artık Bağlantı (Skip Connection)",
-        "SUMMARY": "En yüksek doğruluk ve homojen F1 dengesiyle kıyaslamanın lideri.",
-        "NOTE": "Doğruluk lideri • Sunucu API adayı"
+        "SUMMARY": "10 epoch'ta liderdi (%67.12); 70 epoch fine-tuning ile %85.20 doğrulama başarısına ulaştı.",
+        "NOTE": "70 Ep: %85.20 • Güçlü klasik omurga",
+        "EP70_STATUS": "Early stop: Epoch 44 (696 dk)"
       },
       "EFFICIENTNETB1": {
         "PARADIGM": "Bileşik Ölçekleme (Compound Scaling)",
-        "SUMMARY": "ResNet-50’ye yakın doğrulukla çok daha düşük boyut ve yüksek hız.",
-        "NOTE": "Mühendislik dengesi • İnce ayar adayı"
+        "SUMMARY": "70 epoch fine-tuning'de %88.42 doğruluk ve 0.4532 val loss ile kıyaslamanın açık ara lideri.",
+        "NOTE": "70 Ep Lideri: %88.42 • En düşük kayıp",
+        "EP70_STATUS": "Early stop: Epoch 30 (352 dk)"
       },
       "MOBILENETV3": {
         "PARADIGM": "Derinlik Ayrılabilir Evrişim + SE",
-        "SUMMARY": "En hafif ağırlık boyutu ve yüksek hızla düşük gecikme senaryolarına uygun.",
-        "NOTE": "Hızlı / düşük gecikme adayı"
+        "SUMMARY": "En hafif ağırlık boyutuna rağmen 70 epoch fine-tuning ile %85.89 doğruluğa çıkarak ResNet-50'yi geçti.",
+        "NOTE": "70 Ep #2: %85.89 • En hızlı & hafif",
+        "EP70_STATUS": "Early stop: Epoch 31 (284 dk)"
       },
       "DENSENET121": {
         "PARADIGM": "Yoğun Özellik Tekrarı",
-        "SUMMARY": "Özellik yeniden kullanımını artırır; dondurulmuş katmanlarda recall sınırlı kaldı.",
-        "NOTE": "Özellik-odaklı kıyas modeli"
+        "SUMMARY": "10 epoch dondurulmuş omurgada %60.25 doğruluk verdi; 70 epoch fine-tuning eğitimi henüz tamamlanmadı.",
+        "NOTE": "10 Ep: %60.25 • 70 Ep bekleniyor",
+        "EP70_STATUS": "Henüz tamamlanmadı"
       },
       "VGG16": {
         "PARADIGM": "Klasik Düz CNN (Artık Bağlantısız)",
-        "SUMMARY": "Yüksek parametre yükü ve artık bağlantı eksikliği nedeniyle geride kaldı.",
-        "NOTE": "Klasik literatür referansı"
+        "SUMMARY": "10 epoch'ta %48.70 kaldı; 70 epoch fine-tuning'de ~23. epoch'ta %0.99 plato nedeniyle durduruldu.",
+        "NOTE": "Klasik referans • Fine-tune plato",
+        "EP70_STATUS": "~23. epoch'ta durduruldu (8s 26dk)"
       }
     }
   }

@@ -99,7 +99,7 @@
               }
             </div>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
-              {{ model.top1Accuracy }} • {{ ('CNN_ENGINE.MODELS.' + model.i18nKey + '.NOTE') | translate }}
+              {{ model.valAcc70Ep !== '—' ? model.valAcc70Ep : model.top1Accuracy10Ep }} • {{ ('CNN_ENGINE.MODELS.' + model.i18nKey + '.NOTE') | translate }}
             </p>
           </button>
         }
@@ -234,7 +234,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div class="flex flex-wrap justify-center gap-5">
         @for (model of models(); track model.id) {
           <article [class.border-purple-200]="model.tone === 'purple'" [class.from-purple-50/70]="model.tone === 'purple'"
             [class.to-white]="model.tone === 'purple'" [class.border-emerald-200]="model.tone === 'emerald'"
@@ -244,9 +244,9 @@
             [class.from-fuchsia-50/70]="model.tone === 'fuchsia'" [class.to-white]="model.tone === 'fuchsia'"
             [class.border-rose-200]="model.tone === 'rose'" [class.from-rose-50/70]="model.tone === 'rose'"
             [class.to-white]="model.tone === 'rose'"
-            class="rounded-3xl p-6 bg-gradient-to-b dark:from-slate-900 dark:to-slate-900/95 dark:border-slate-800 border shadow-sm flex flex-col justify-between gap-5 transition-all hover:-translate-y-0.5 hover:shadow-md">
+            class="w-full md:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.834rem)] rounded-3xl p-6 bg-gradient-to-b dark:from-slate-900 dark:to-slate-900/95 dark:border-slate-800 border shadow-sm flex flex-col justify-between gap-4 transition-all hover:-translate-y-0.5 hover:shadow-md">
 
-            <div class="space-y-3">
+            <div class="space-y-3.5">
               <div class="flex items-start justify-between gap-3">
                 <div>
                   <h3 class="text-lg font-extrabold text-slate-800 dark:text-slate-100">
@@ -271,41 +271,57 @@
                   [class.text-rose-800]="model.tone === 'rose'" [class.dark:bg-rose-900/45]="model.tone === 'rose'"
                   [class.dark:text-rose-200]="model.tone === 'rose'"
                   class="px-3 py-1 rounded-xl text-sm font-black shrink-0">
-                  {{ model.top1Accuracy }}
+                  {{ model.valAcc70Ep !== '—' ? model.valAcc70Ep : model.top1Accuracy10Ep }}
                 </span>
               </div>
 
-              <div class="grid grid-cols-2 gap-2.5 pt-1 text-xs">
-                <div
-                  class="rounded-2xl bg-white/80 dark:bg-slate-950/60 p-2.5 border border-slate-200/60 dark:border-slate-800/80">
-                  <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    {{ 'CNN_ENGINE.TABLE.MACRO_F1' | translate }}
+              <!-- 70 Epoch Fine-Tuned Results -->
+              <div class="rounded-2xl bg-white/90 dark:bg-slate-950/75 p-3 border border-purple-200/70 dark:border-purple-900/40 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-aiPurple-600 dark:text-purple-300">
+                    {{ 'CNN_ENGINE.TABLE.EPOCH_70_BADGE' | translate }}
                   </span>
-                  <span class="font-bold text-slate-700 dark:text-slate-200">{{ model.macroF1 }}</span>
+                  <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                    {{ ('CNN_ENGINE.MODELS.' + model.i18nKey + '.EP70_STATUS') | translate }}
+                  </span>
                 </div>
-
-                <div
-                  class="rounded-2xl bg-white/80 dark:bg-slate-950/60 p-2.5 border border-slate-200/60 dark:border-slate-800/80">
-                  <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    {{ 'CNN_ENGINE.TABLE.VAL_LOSS' | translate }}
-                  </span>
-                  <span class="font-bold text-slate-700 dark:text-slate-200">{{ model.valLoss }}</span>
+                <div class="grid grid-cols-3 gap-2 text-xs">
+                  <div>
+                    <span class="block text-[10px] text-slate-400">{{ 'CNN_ENGINE.TABLE.VAL_ACC' | translate }}</span>
+                    <span class="font-extrabold text-emerald-700 dark:text-emerald-300">{{ model.valAcc70Ep }}</span>
+                  </div>
+                  <div>
+                    <span class="block text-[10px] text-slate-400">{{ 'CNN_ENGINE.TABLE.TRAIN_ACC' | translate }}</span>
+                    <span class="font-bold text-slate-700 dark:text-slate-200">{{ model.trainAcc70Ep }}</span>
+                  </div>
+                  <div>
+                    <span class="block text-[10px] text-slate-400">{{ 'CNN_ENGINE.TABLE.VAL_LOSS' | translate }}</span>
+                    <span class="font-bold text-slate-700 dark:text-slate-200">{{ model.valLoss70Ep }}</span>
+                  </div>
                 </div>
+              </div>
 
-                <div
-                  class="rounded-2xl bg-white/80 dark:bg-slate-950/60 p-2.5 border border-slate-200/60 dark:border-slate-800/80">
-                  <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    {{ 'CNN_ENGINE.TABLE.WEIGHT_SIZE' | translate }}
+              <!-- 10 Epoch Frozen Backbone Baseline -->
+              <div class="rounded-2xl bg-white/70 dark:bg-slate-950/45 p-3 border border-slate-200/60 dark:border-slate-800/80 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    {{ 'CNN_ENGINE.TABLE.EPOCH_10_BADGE' | translate }}
                   </span>
-                  <span class="font-bold text-slate-700 dark:text-slate-200">{{ model.weightSize }}</span>
+                  <span class="text-[10px] font-semibold text-slate-400">{{ model.weightSize }}</span>
                 </div>
-
-                <div
-                  class="rounded-2xl bg-white/80 dark:bg-slate-950/60 p-2.5 border border-slate-200/60 dark:border-slate-800/80">
-                  <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    {{ 'CNN_ENGINE.TABLE.SPEED' | translate }}
-                  </span>
-                  <span class="font-bold text-emerald-700 dark:text-emerald-300">{{ model.inferenceSpeed }}</span>
+                <div class="grid grid-cols-3 gap-2 text-xs">
+                  <div>
+                    <span class="block text-[10px] text-slate-400">{{ 'CNN_ENGINE.TABLE.VAL_ACC' | translate }}</span>
+                    <span class="font-bold text-slate-700 dark:text-slate-200">{{ model.top1Accuracy10Ep }}</span>
+                  </div>
+                  <div>
+                    <span class="block text-[10px] text-slate-400">{{ 'CNN_ENGINE.TABLE.MACRO_F1' | translate }}</span>
+                    <span class="font-bold text-slate-700 dark:text-slate-200">{{ model.macroF110Ep }}</span>
+                  </div>
+                  <div>
+                    <span class="block text-[10px] text-slate-400">{{ 'CNN_ENGINE.TABLE.VAL_LOSS' | translate }}</span>
+                    <span class="font-bold text-slate-700 dark:text-slate-200">{{ model.valLoss10Ep }}</span>
+                  </div>
                 </div>
               </div>
 

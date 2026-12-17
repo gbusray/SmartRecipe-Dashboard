@@ -28,11 +28,13 @@ export interface CnnBenchmarkModel {
   id: CnnArchitectureId;
   name: string;
   i18nKey: CnnModelI18nKey;
-  top1Accuracy: string;
-  macroF1: string;
-  valLoss: string;
+  top1Accuracy10Ep: string;
+  macroF110Ep: string;
+  valLoss10Ep: string;
+  valAcc70Ep: string;
+  trainAcc70Ep: string;
+  valLoss70Ep: string;
   weightSize: string;
-  inferenceSpeed: string;
   tone: ModelColorTone;
   selectable: boolean;
 }
@@ -165,26 +167,16 @@ export class CnnEngine implements OnInit {
 
   public readonly models: WritableSignal<CnnBenchmarkModel[]> = signal([
     {
-      id: 'resnet50',
-      i18nKey: 'RESNET50',
-      name: 'ResNet-50',
-      top1Accuracy: '%67.12',
-      macroF1: '0.6667',
-      valLoss: '1.2570',
-      weightSize: '~97.8 MB',
-      inferenceSpeed: '5.00 it/s',
-      tone: 'purple',
-      selectable: true,
-    },
-    {
       id: 'efficientnetb1',
       i18nKey: 'EFFICIENTNETB1',
       name: 'EfficientNet-B1',
-      top1Accuracy: '%66.02',
-      macroF1: '0.6536',
-      valLoss: '1.3186',
-      weightSize: '30.1 MB',
-      inferenceSpeed: '5.71 it/s',
+      top1Accuracy10Ep: '%66.02',
+      macroF110Ep: '0.6536',
+      valLoss10Ep: '1.3186',
+      valAcc70Ep: '%88.42',
+      trainAcc70Ep: '%87.61',
+      valLoss70Ep: '0.4532',
+      weightSize: '26 MB',
       tone: 'emerald',
       selectable: true,
     },
@@ -192,23 +184,41 @@ export class CnnEngine implements OnInit {
       id: 'mobilenetv3',
       i18nKey: 'MOBILENETV3',
       name: 'MobileNetV3-Large',
-      top1Accuracy: '%61.81',
-      macroF1: '0.6126',
-      valLoss: '1.4563',
-      weightSize: '21.1 MB',
-      inferenceSpeed: '5.92 it/s',
+      top1Accuracy10Ep: '%61.81',
+      macroF110Ep: '0.6126',
+      valLoss10Ep: '1.4563',
+      valAcc70Ep: '%85.89',
+      trainAcc70Ep: '%86.67',
+      valLoss70Ep: '0.5661',
+      weightSize: '17 MB',
       tone: 'lime',
+      selectable: true,
+    },
+    {
+      id: 'resnet50',
+      i18nKey: 'RESNET50',
+      name: 'ResNet-50',
+      top1Accuracy10Ep: '%67.12',
+      macroF110Ep: '0.6667',
+      valLoss10Ep: '1.2570',
+      valAcc70Ep: '%85.20',
+      trainAcc70Ep: '%88.73',
+      valLoss70Ep: '0.6089',
+      weightSize: '91 MB',
+      tone: 'purple',
       selectable: true,
     },
     {
       id: 'densenet121',
       i18nKey: 'DENSENET121',
       name: 'DenseNet-121',
-      top1Accuracy: '%60.25',
-      macroF1: '0.5972',
-      valLoss: '1.5228',
+      top1Accuracy10Ep: '%60.25',
+      macroF110Ep: '0.5972',
+      valLoss10Ep: '1.5228',
+      valAcc70Ep: '—',
+      trainAcc70Ep: '—',
+      valLoss70Ep: '—',
       weightSize: '~30.8 MB',
-      inferenceSpeed: '5.38 it/s',
       tone: 'fuchsia',
       selectable: false,
     },
@@ -216,11 +226,13 @@ export class CnnEngine implements OnInit {
       id: 'vgg16',
       i18nKey: 'VGG16',
       name: 'VGG-16',
-      top1Accuracy: '%48.70',
-      macroF1: '0.4803',
-      valLoss: '2.1043',
+      top1Accuracy10Ep: '%48.70',
+      macroF110Ep: '0.4803',
+      valLoss10Ep: '2.1043',
+      valAcc70Ep: '%0.99',
+      trainAcc70Ep: '—',
+      valLoss70Ep: '4.6151',
       weightSize: '528.0 MB',
-      inferenceSpeed: '4.86 it/s',
       tone: 'rose',
       selectable: false,
     },
