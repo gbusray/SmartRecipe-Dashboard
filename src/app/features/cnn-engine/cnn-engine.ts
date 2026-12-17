@@ -198,7 +198,7 @@ export class CnnEngine implements OnInit {
       weightSize: '21.1 MB',
       inferenceSpeed: '5.92 it/s',
       tone: 'lime',
-      selectable: false,
+      selectable: true,
     },
     {
       id: 'densenet121',
