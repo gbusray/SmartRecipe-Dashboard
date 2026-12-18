@@ -156,6 +156,8 @@
     },
     "TAGS": {
       "LEGACY": "Legacy",
+      "GRANNY": "Adeviye's Recipes",
+      "TRADITIONAL": "Traditional",
       "CONTAINS_DAIRY": "Contains Dairy",
       "CONTAINS_GLUTEN": "Contains Gluten",
       "CONTAINS_EGG": "Contains Egg",
