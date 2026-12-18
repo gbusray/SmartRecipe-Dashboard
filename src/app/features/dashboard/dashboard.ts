@@ -1,7 +1,7 @@
 import { Component, OnInit, signal, WritableSignal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../core/services/auth.service';
 import { ApiService, DietaryRestrictionDto } from '../../core/services/api.service';
 import {
@@ -43,9 +43,11 @@ export class Dashboard implements OnInit {
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly apiService = inject(ApiService);
+  private readonly translate = inject(TranslateService);
 
   public readonly isLoggedIn = this.authService.isLoggedIn;
   private readonly restrictionCatalog = signal<Record<string, DietaryRestrictionDto>>({});
+  private readonly translationsTick = signal(0);
 
   public activeProfile = computed(() => {
     const user = this.authService.currentUser();
@@ -76,21 +78,29 @@ export class Dashboard implements OnInit {
     const recipes = this.grannysRecipes();
     const userAllergens = this.authService.currentUser()?.activeAllergens ?? [];
     const catalog = this.restrictionCatalog();
+    const lang = this.translate.currentLang() || 'tr';
+    this.translationsTick();
 
     const subset =
       filter === 'all' ? recipes : recipes.filter((recipe) => recipe.type === filter);
 
-    return subset.map((recipe) => {
-      const matchedCodes = findConflictingUserRestrictions(
-        recipe.conflictingAllergens,
-        userAllergens
-      );
-      return {
-        ...recipe,
-        matchedConflicts: matchedCodes.map((code) => formatRestrictionDisplay(code, catalog)),
-        isCompatible: matchedCodes.length === 0,
-      };
-    });
+    return subset
+      .map((recipe) => {
+        const matchedCodes = findConflictingUserRestrictions(
+          recipe.conflictingAllergens,
+          userAllergens
+        );
+        return {
+          ...recipe,
+          matchedConflicts: matchedCodes.map((code) => formatRestrictionDisplay(code, catalog)),
+          isCompatible: matchedCodes.length === 0,
+        };
+      })
+      .sort((a, b) => {
+        const titleA = this.translate.instant(a.title);
+        const titleB = this.translate.instant(b.title);
+        return titleA.localeCompare(titleB, lang === 'en' ? 'en' : 'tr', { sensitivity: 'base' });
+      });
   });
 
   public activeCategoryTitle = computed(() => {
@@ -119,6 +129,7 @@ export class Dashboard implements OnInit {
   });
 
   ngOnInit(): void {
+    this.translate.onTranslationChange.subscribe(() => this.translationsTick.update((n) => n + 1));
     this.loadRestrictionCatalog();
     this.loadCatalogRecipes();
     if (this.authService.isLoggedIn()) {
