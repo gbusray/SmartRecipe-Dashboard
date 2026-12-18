@@ -82,6 +82,7 @@ export class RecipeDetail implements OnInit {
 
   // Saved recipe cover photo editor state
   public isEditingPhoto = signal(false);
+  public isLightboxOpen = signal(false);
   public photoUrlInput = signal('');
   public isSavingPhoto = signal(false);
   public photoStatusMsg = signal<string | null>(null);
@@ -152,6 +153,14 @@ export class RecipeDetail implements OnInit {
 
   public goBack(): void {
     this.router.navigate(['/dashboard']);
+  }
+
+  public openLightbox(): void {
+    this.isLightboxOpen.set(true);
+  }
+
+  public closeLightbox(): void {
+    this.isLightboxOpen.set(false);
   }
 
   public adaptWithAI(): void {

@@ -28,16 +28,32 @@
           <img
             [src]="rec.imageUrl"
             [alt]="rec.title | translate"
+            (click)="rec.recipeType === 'granny' && openLightbox()"
             [class.object-top]="rec.recipeType === 'granny'"
+            [class.cursor-zoom-in]="rec.recipeType === 'granny'"
             class="block w-full h-56 sm:h-64 md:h-96 object-cover"
           />
-          <div class="absolute top-4 left-4 flex flex-wrap gap-2 max-w-[calc(100%-8.5rem)]">
+          <div class="absolute top-4 left-4 flex flex-wrap gap-2 max-w-[calc(100%-8.5rem)] pointer-events-none">
             @for (tag of rec.tagKeys; track $index) {
               <span class="px-3 py-1 bg-white/90 dark:bg-slate-900/90 backdrop-blur text-slate-700 dark:text-slate-200 text-xs font-bold uppercase rounded-lg shadow-sm">
                 {{ tag | translate }}
               </span>
             }
           </div>
+
+          @if (rec.recipeType === 'granny') {
+            <button
+              type="button"
+              (click)="openLightbox()"
+              class="absolute bottom-4 right-4 px-3 py-1.5 bg-slate-900/80 hover:bg-aiPurple-500 text-white backdrop-blur text-xs font-bold rounded-xl shadow-md transition-colors flex items-center gap-1.5"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 8v6M8 11h6" />
+              </svg>
+              {{ 'RECIPE_DETAIL.VIEW_FULL_IMAGE' | translate }}
+            </button>
+          }
 
           @if (rec.source === 'saved') {
             <button
@@ -137,35 +153,36 @@
             </div>
           </div>
 
-          <!-- Original Handwritten Notebook Transcript + Highlighted Classic Edited Version (Granny Recipes) -->
+          <!-- Original Handwritten Notebook Transcript (Granny Recipes) -->
           @if (rec.originalNotebookText) {
-            <div class="space-y-5">
-              <section class="p-5 sm:p-6 rounded-2xl bg-amber-50/75 dark:bg-amber-950/20 border border-amber-200/90 dark:border-amber-900/60 space-y-2.5">
-                <div>
-                  <h2 class="text-sm font-extrabold uppercase tracking-wider text-amber-900 dark:text-amber-200">
-                    {{ 'RECIPE_DETAIL.ORIGINAL_NOTEBOOK_TITLE' | translate }}
-                  </h2>
-                  <p class="text-xs text-amber-800/80 dark:text-amber-300/80 mt-0.5">
-                    {{ 'RECIPE_DETAIL.ORIGINAL_NOTEBOOK_SUBTITLE' | translate }}
-                  </p>
-                </div>
-                <div class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line font-medium pt-1">
-                  {{ rec.originalNotebookText }}
-                </div>
-              </section>
-
-              @if (rec.adaptedClassicText) {
-                <section class="p-5 sm:p-6 rounded-2xl bg-purple-50/90 dark:bg-purple-950/35 border border-purple-200 dark:border-purple-800/70 border-l-4 border-l-aiPurple-500 space-y-2.5 shadow-2xs">
-                  <h2 class="text-sm font-extrabold uppercase tracking-wider text-aiPurple-700 dark:text-purple-300">
-                    {{ 'RECIPE_DETAIL.ADAPTED_CLASSIC_TITLE' | translate }}
-                  </h2>
-                  <div class="text-sm text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-line">
-                    {{ rec.adaptedClassicText }}
-                  </div>
-                </section>
-              }
-            </div>
+            <section class="p-5 sm:p-6 rounded-2xl bg-amber-50/75 dark:bg-amber-950/20 border border-amber-200/90 dark:border-amber-900/60 space-y-2.5">
+              <h2 class="text-sm font-extrabold uppercase tracking-wider text-amber-900 dark:text-amber-200">
+                {{ 'RECIPE_DETAIL.ORIGINAL_NOTEBOOK_TITLE' | translate }}
+              </h2>
+              <div class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line font-medium pt-1">
+                {{ rec.originalNotebookText }}
+              </div>
+            </section>
           }
+
+          <!-- Highlighted Classic Edited Version Wrapper (for Granny Recipes) / Standard Grid+Steps -->
+          <div
+            [class.p-5]="rec.originalNotebookText"
+            [class.sm:p-6]="rec.originalNotebookText"
+            [class.rounded-2xl]="rec.originalNotebookText"
+            [class.bg-purple-50/70]="rec.originalNotebookText"
+            [class.dark:bg-purple-950/25]="rec.originalNotebookText"
+            [class.border]="rec.originalNotebookText"
+            [class.border-purple-200]="rec.originalNotebookText"
+            [class.dark:border-purple-800/60]="rec.originalNotebookText"
+            [class.space-y-6]="rec.originalNotebookText"
+            class="space-y-8"
+          >
+            @if (rec.originalNotebookText) {
+              <h2 class="text-sm font-extrabold uppercase tracking-wider text-aiPurple-700 dark:text-purple-300">
+                {{ 'RECIPE_DETAIL.ADAPTED_CLASSIC_TITLE' | translate }}
+              </h2>
+            }
 
           <!-- Top Grid: Ingredients & Dynamic Dietary Status Card -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -317,6 +334,7 @@
               </ol>
             </div>
           }
+          </div>
 
           <!-- Saved Appliance Tips (if present) -->
           @if (rec.applianceTips.length > 0) {
@@ -419,6 +437,32 @@
               }
             </div>
           }
+        </div>
+      </div>
+    }
+
+    @if (isLightboxOpen() && recipe(); as rec) {
+      <div
+        (click)="closeLightbox()"
+        class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+      >
+        <div (click)="$event.stopPropagation()" class="relative max-w-4xl w-full flex flex-col items-center">
+          <button
+            type="button"
+            (click)="closeLightbox()"
+            aria-label="Close"
+            class="absolute -top-12 right-0 px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            {{ 'RECIPE_DETAIL.CLOSE' | translate }}
+          </button>
+          <img
+            [src]="rec.imageUrl"
+            [alt]="rec.title | translate"
+            class="max-h-[85vh] max-w-full w-auto object-contain rounded-2xl shadow-2xl border border-white/10"
+          />
         </div>
       </div>
     }
