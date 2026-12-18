@@ -368,22 +368,39 @@ export class RecipeDetail implements OnInit {
         : [];
     const ingredients: ParsedIngredient[] = rawIngredients.map((entry) => {
       const e = (entry ?? {}) as Record<string, unknown>;
+      const localizedItem =
+        lang === 'en' && typeof e['item_en'] === 'string' && e['item_en'].trim().length > 0
+          ? e['item_en']
+          : String(e['item'] ?? '');
+      const localizedAmount =
+        lang === 'en' && typeof e['amount_en'] === 'string' && e['amount_en'].trim().length > 0
+          ? e['amount_en']
+          : String(e['amount'] ?? '');
+      const localizedNote =
+        lang === 'en' && typeof e['note_en'] === 'string' && e['note_en'].trim().length > 0
+          ? e['note_en']
+          : typeof e['note'] === 'string'
+            ? e['note']
+            : null;
       return {
-        item: String(e['item'] ?? ''),
-        amount: String(e['amount'] ?? ''),
+        item: localizedItem,
+        amount: localizedAmount,
         i18nKey: typeof e['i18n_key'] === 'string' ? e['i18n_key'] : null,
         allergenFlag: typeof e['allergen_flag'] === 'string' ? e['allergen_flag'] : null,
         isSubstituted: Boolean(e['isSubstituted'] ?? e['is_substituted'] ?? false),
-        note: typeof e['note'] === 'string' ? e['note'] : null,
+        note: localizedNote,
         isConflicting: false,
       };
     });
 
-    const rawSteps = Array.isArray(localizedBlock['steps'])
-      ? localizedBlock['steps']
-      : Array.isArray(obj['steps'])
-        ? obj['steps']
-        : [];
+    const rawSteps =
+      lang === 'en' && Array.isArray(obj['steps_en']) && obj['steps_en'].length > 0
+        ? obj['steps_en']
+        : Array.isArray(localizedBlock['steps'])
+          ? localizedBlock['steps']
+          : Array.isArray(obj['steps'])
+            ? obj['steps']
+            : [];
     const steps = rawSteps.map((s) => String(s)).filter((s) => s.trim().length > 0);
 
     const rawTips = Array.isArray(localizedBlock['appliance_tips'])
