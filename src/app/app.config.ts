@@ -14,7 +14,8 @@ export class CustomTranslateLoader implements TranslateLoader {
   constructor(private http: HttpClient) {}
 
   getTranslation(lang: string): Observable<any> {
-    return this.http.get(`/i18n/${lang}.json`);
+    // Bust browser/CDN cache so newly added recipe & tag translations appear immediately after deploy.
+    return this.http.get(`/i18n/${lang}.json?v=${Date.now()}`);
   }
 }
 
