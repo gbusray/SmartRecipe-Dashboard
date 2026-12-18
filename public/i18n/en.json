@@ -147,6 +147,7 @@
     "CLASSIC_ECLAIR_CREAM": "Éclair & All-Purpose Pastry Cream",
     "HOME_KUNTA_KINTE": "Kunta-Kinte (Turkish Wet Chocolate Cake)",
     "HOME_HASHASLI_REVANI": "Poppy Seed Semolina Cake (Haşhaşlı Revani)",
+    "MAYONESLI_BALIK": "Fish in Mayonnaise (Mayonesli Balık)",
     "INGREDIENTS": {
       "MILK": "1 Liter Cow's Milk",
       "FLOUR": "2 Cups Wheat Flour",
@@ -220,6 +221,9 @@
     "SAFETY_NOTES": "Label & Safety Notes",
     "ADAPT_AGAIN": "Customize Further with AI",
     "SOURCE_TITLE": "Recipe Reference & Note",
+    "ORIGINAL_NOTEBOOK_TITLE": "Original Recipe (Verbatim from Adeviye Çevik's Notebook)",
+    "ORIGINAL_NOTEBOOK_SUBTITLE": "Preserved verbatim from great-grandma's handwritten notebook with original wording and line formatting.",
+    "ADAPTED_CLASSIC_TITLE": "Edited Classic Version",
     "SOURCE_LINK": "View original source",
     "RELATED_RECIPES": "Paired / Related Recipe",
     "OPEN_RECIPE": "Go to Recipe",

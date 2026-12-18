@@ -53,6 +53,8 @@ export interface RecipeDetailViewModel {
   sourceLabel?: string | null;
   sourceNoteTr?: string | null;
   sourceNoteEn?: string | null;
+  originalNotebookText?: string | null;
+  adaptedClassicText?: string | null;
 }
 
 type RawLoadedRecipe =
@@ -398,6 +400,10 @@ export class RecipeDetail implements OnInit {
     const sourceLabel = typeof obj['source_label'] === 'string' ? obj['source_label'] : null;
     const sourceNoteTr = typeof obj['source_note_tr'] === 'string' ? obj['source_note_tr'] : null;
     const sourceNoteEn = typeof obj['source_note_en'] === 'string' ? obj['source_note_en'] : null;
+    const originalNotebookText =
+      typeof obj['original_notebook_text'] === 'string' ? obj['original_notebook_text'] : null;
+    const adaptedClassicText =
+      typeof obj['adapted_classic_text'] === 'string' ? obj['adapted_classic_text'] : null;
 
     const rawRelated = Array.isArray(obj['related_recipes']) ? obj['related_recipes'] : [];
     const relatedRecipes: RelatedRecipeLink[] = rawRelated
@@ -424,6 +430,8 @@ export class RecipeDetail implements OnInit {
       sourceLabel,
       sourceNoteTr,
       sourceNoteEn,
+      originalNotebookText,
+      adaptedClassicText,
     };
   }
 
@@ -449,6 +457,8 @@ export class RecipeDetail implements OnInit {
       sourceLabel: parsed.sourceLabel,
       sourceNoteTr: parsed.sourceNoteTr,
       sourceNoteEn: parsed.sourceNoteEn,
+      originalNotebookText: parsed.originalNotebookText,
+      adaptedClassicText: parsed.adaptedClassicText,
     };
   }
 

@@ -25,7 +25,12 @@
     } @else if (recipe(); as rec) {
       <div class="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm">
         <div class="relative shrink-0">
-          <img [src]="rec.imageUrl" [alt]="rec.title | translate" class="block w-full h-56 sm:h-64 md:h-96 object-cover" />
+          <img
+            [src]="rec.imageUrl"
+            [alt]="rec.title | translate"
+            [class.object-top]="rec.recipeType === 'granny'"
+            class="block w-full h-56 sm:h-64 md:h-96 object-cover"
+          />
           <div class="absolute top-4 left-4 flex flex-wrap gap-2 max-w-[calc(100%-8.5rem)]">
             @for (tag of rec.tagKeys; track $index) {
               <span class="px-3 py-1 bg-white/90 dark:bg-slate-900/90 backdrop-blur text-slate-700 dark:text-slate-200 text-xs font-bold uppercase rounded-lg shadow-sm">
@@ -131,6 +136,36 @@
               }
             </div>
           </div>
+
+          <!-- Original Handwritten Notebook Transcript + Highlighted Classic Edited Version (Granny Recipes) -->
+          @if (rec.originalNotebookText) {
+            <div class="space-y-5">
+              <section class="p-5 sm:p-6 rounded-2xl bg-amber-50/75 dark:bg-amber-950/20 border border-amber-200/90 dark:border-amber-900/60 space-y-2.5">
+                <div>
+                  <h2 class="text-sm font-extrabold uppercase tracking-wider text-amber-900 dark:text-amber-200">
+                    {{ 'RECIPE_DETAIL.ORIGINAL_NOTEBOOK_TITLE' | translate }}
+                  </h2>
+                  <p class="text-xs text-amber-800/80 dark:text-amber-300/80 mt-0.5">
+                    {{ 'RECIPE_DETAIL.ORIGINAL_NOTEBOOK_SUBTITLE' | translate }}
+                  </p>
+                </div>
+                <div class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line font-medium pt-1">
+                  {{ rec.originalNotebookText }}
+                </div>
+              </section>
+
+              @if (rec.adaptedClassicText) {
+                <section class="p-5 sm:p-6 rounded-2xl bg-purple-50/90 dark:bg-purple-950/35 border border-purple-200 dark:border-purple-800/70 border-l-4 border-l-aiPurple-500 space-y-2.5 shadow-2xs">
+                  <h2 class="text-sm font-extrabold uppercase tracking-wider text-aiPurple-700 dark:text-purple-300">
+                    {{ 'RECIPE_DETAIL.ADAPTED_CLASSIC_TITLE' | translate }}
+                  </h2>
+                  <div class="text-sm text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-line">
+                    {{ rec.adaptedClassicText }}
+                  </div>
+                </section>
+              }
+            </div>
+          }
 
           <!-- Top Grid: Ingredients & Dynamic Dietary Status Card -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
