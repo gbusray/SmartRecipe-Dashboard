@@ -6,11 +6,14 @@ import { DietaryRestrictionDto } from '../services/api.service';
  * or `dairy_free`.
  */
 const RESTRICTION_EQUIVALENCE: Record<string, string[]> = {
-  gluten_free: ['gluten_free', 'no_wheat_gluten'],
-  no_wheat_gluten: ['gluten_free', 'no_wheat_gluten'],
-  dairy_free: ['dairy_free', 'no_cow_milk', 'no_milk_cheese_ok'],
-  no_cow_milk: ['dairy_free', 'no_cow_milk', 'no_milk_cheese_ok'],
-  no_milk_cheese_ok: ['dairy_free', 'no_cow_milk', 'no_milk_cheese_ok'],
+  gluten_free: ['gluten_free', 'no_wheat_gluten', 'no_gluten', 'no_wheat'],
+  no_wheat_gluten: ['gluten_free', 'no_wheat_gluten', 'no_gluten', 'no_wheat'],
+  no_gluten: ['gluten_free', 'no_wheat_gluten', 'no_gluten', 'no_wheat'],
+  no_wheat: ['gluten_free', 'no_wheat_gluten', 'no_gluten', 'no_wheat'],
+  dairy_free: ['dairy_free', 'no_cow_milk', 'no_milk_cheese_ok', 'no_dairy'],
+  no_cow_milk: ['dairy_free', 'no_cow_milk', 'no_milk_cheese_ok', 'no_dairy'],
+  no_milk_cheese_ok: ['dairy_free', 'no_cow_milk', 'no_milk_cheese_ok', 'no_dairy'],
+  no_dairy: ['dairy_free', 'no_cow_milk', 'no_milk_cheese_ok', 'no_dairy'],
 };
 
 /**
