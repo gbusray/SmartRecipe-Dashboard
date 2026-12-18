@@ -55,6 +55,7 @@ export interface RecipeDetailViewModel {
   sourceNoteEn?: string | null;
   originalNotebookText?: string | null;
   adaptedClassicText?: string | null;
+  images: string[];
 }
 
 type RawLoadedRecipe =
@@ -83,6 +84,7 @@ export class RecipeDetail implements OnInit {
   // Saved recipe cover photo editor state
   public isEditingPhoto = signal(false);
   public isLightboxOpen = signal(false);
+  public activeImageIndex = signal(0);
   public photoUrlInput = signal('');
   public isSavingPhoto = signal(false);
   public photoStatusMsg = signal<string | null>(null);
@@ -161,6 +163,23 @@ export class RecipeDetail implements OnInit {
 
   public closeLightbox(): void {
     this.isLightboxOpen.set(false);
+  }
+
+  public prevImage(total: number, event?: Event): void {
+    event?.stopPropagation();
+    if (total <= 1) return;
+    this.activeImageIndex.update((idx) => (idx - 1 + total) % total);
+  }
+
+  public nextImage(total: number, event?: Event): void {
+    event?.stopPropagation();
+    if (total <= 1) return;
+    this.activeImageIndex.update((idx) => (idx + 1) % total);
+  }
+
+  public selectImage(index: number, event?: Event): void {
+    event?.stopPropagation();
+    this.activeImageIndex.set(index);
   }
 
   public adaptWithAI(): void {
@@ -413,6 +432,9 @@ export class RecipeDetail implements OnInit {
       typeof obj['original_notebook_text'] === 'string' ? obj['original_notebook_text'] : null;
     const adaptedClassicText =
       typeof obj['adapted_classic_text'] === 'string' ? obj['adapted_classic_text'] : null;
+    const images = Array.isArray(obj['images'])
+      ? obj['images'].filter((u): u is string => typeof u === 'string' && u.length > 0)
+      : [];
 
     const rawRelated = Array.isArray(obj['related_recipes']) ? obj['related_recipes'] : [];
     const relatedRecipes: RelatedRecipeLink[] = rawRelated
@@ -441,6 +463,7 @@ export class RecipeDetail implements OnInit {
       sourceNoteEn,
       originalNotebookText,
       adaptedClassicText,
+      images,
     };
   }
 
@@ -468,6 +491,7 @@ export class RecipeDetail implements OnInit {
       sourceNoteEn: parsed.sourceNoteEn,
       originalNotebookText: parsed.originalNotebookText,
       adaptedClassicText: parsed.adaptedClassicText,
+      images: parsed.images.length > 0 ? parsed.images : [dto.imageUrl],
     };
   }
 
@@ -479,6 +503,7 @@ export class RecipeDetail implements OnInit {
       recipeType: 'saved',
       title: dto.title,
       imageUrl: dto.imageUrl,
+      images: parsed.images.length > 0 ? parsed.images : [dto.imageUrl],
       tagKeys: dto.tagKeys || [],
       servings: parsed.servings,
       prepTimeMin: parsed.prepTimeMin,

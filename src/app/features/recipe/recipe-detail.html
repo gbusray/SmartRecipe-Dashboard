@@ -26,7 +26,7 @@
       <div class="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm">
         <div class="relative shrink-0">
           <img
-            [src]="rec.imageUrl"
+            [src]="rec.images[activeImageIndex()] || rec.imageUrl"
             [alt]="rec.title | translate"
             (click)="rec.recipeType === 'granny' && openLightbox()"
             [class.object-top]="rec.recipeType === 'granny'"
@@ -40,6 +40,43 @@
               </span>
             }
           </div>
+
+          @if (rec.images.length > 1) {
+            <button
+              type="button"
+              (click)="prevImage(rec.images.length, $event)"
+              aria-label="Previous photo"
+              class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-slate-900/70 hover:bg-aiPurple-500 text-white backdrop-blur flex items-center justify-center shadow-md transition-colors"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              (click)="nextImage(rec.images.length, $event)"
+              aria-label="Next photo"
+              class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-slate-900/70 hover:bg-aiPurple-500 text-white backdrop-blur flex items-center justify-center shadow-md transition-colors"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
+
+            <div class="absolute bottom-4 left-4 flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900/75 backdrop-blur">
+              @for (img of rec.images; track $index) {
+                <button
+                  type="button"
+                  (click)="selectImage($index, $event)"
+                  [attr.aria-label]="'Photo ' + ($index + 1)"
+                  [class]="activeImageIndex() === $index ? 'w-5 h-2 rounded-full bg-white transition-all' : 'w-2 h-2 rounded-full bg-white/50 hover:bg-white/80 transition-all'"
+                ></button>
+              }
+              <span class="text-[11px] font-bold text-white/90 ml-1 tabular-nums">
+                {{ activeImageIndex() + 1 }} / {{ rec.images.length }}
+              </span>
+            </div>
+          }
 
           @if (rec.recipeType === 'granny') {
             <button
@@ -458,11 +495,52 @@
             </svg>
             {{ 'RECIPE_DETAIL.CLOSE' | translate }}
           </button>
-          <img
-            [src]="rec.imageUrl"
-            [alt]="rec.title | translate"
-            class="max-h-[85vh] max-w-full w-auto object-contain rounded-2xl shadow-2xl border border-white/10"
-          />
+          <div class="relative flex items-center justify-center w-full">
+            @if (rec.images.length > 1) {
+              <button
+                type="button"
+                (click)="prevImage(rec.images.length, $event)"
+                aria-label="Previous photo"
+                class="absolute left-2 sm:left-4 z-10 w-10 h-10 rounded-full bg-white/15 hover:bg-aiPurple-500 text-white backdrop-blur flex items-center justify-center shadow-lg transition-colors"
+              >
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+            }
+            <img
+              [src]="rec.images[activeImageIndex()] || rec.imageUrl"
+              [alt]="rec.title | translate"
+              class="max-h-[82vh] max-w-full w-auto object-contain rounded-2xl shadow-2xl border border-white/10"
+            />
+            @if (rec.images.length > 1) {
+              <button
+                type="button"
+                (click)="nextImage(rec.images.length, $event)"
+                aria-label="Next photo"
+                class="absolute right-2 sm:right-4 z-10 w-10 h-10 rounded-full bg-white/15 hover:bg-aiPurple-500 text-white backdrop-blur flex items-center justify-center shadow-lg transition-colors"
+              >
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6" />
+                </svg>
+              </button>
+            }
+          </div>
+          @if (rec.images.length > 1) {
+            <div class="mt-4 flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white/15 backdrop-blur">
+              @for (img of rec.images; track $index) {
+                <button
+                  type="button"
+                  (click)="selectImage($index, $event)"
+                  [attr.aria-label]="'Photo ' + ($index + 1)"
+                  [class]="activeImageIndex() === $index ? 'w-6 h-2 rounded-full bg-white transition-all' : 'w-2 h-2 rounded-full bg-white/45 hover:bg-white/80 transition-all'"
+                ></button>
+              }
+              <span class="text-xs font-bold text-white ml-1 tabular-nums">
+                {{ activeImageIndex() + 1 }} / {{ rec.images.length }}
+              </span>
+            </div>
+          }
         </div>
       </div>
     }
