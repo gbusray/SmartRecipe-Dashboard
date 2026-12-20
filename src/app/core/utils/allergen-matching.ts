@@ -38,7 +38,12 @@ export function findConflictingUserRestrictions(
     if (!code) continue;
 
     const equivalents = RESTRICTION_EQUIVALENCE[code] ?? [code];
-    if (equivalents.some((eq) => normalizedRecipeSet.has(eq))) {
+    const isPepperCustom =
+      code.startsWith('custom_') && (code.includes('biber') || code.includes('pepper'));
+    if (
+      equivalents.some((eq) => normalizedRecipeSet.has(eq)) ||
+      (isPepperCustom && normalizedRecipeSet.has('no_pepper'))
+    ) {
       matched.push(rawUserCode);
     }
   }
