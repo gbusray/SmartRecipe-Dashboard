@@ -443,6 +443,7 @@ export class Chat implements OnInit {
           prep_time_min: adapted.prepTimeMin,
           ingredients: adapted.ingredients,
           steps: adapted.steps,
+          standard_steps: adapted.standardSteps ?? [],
           appliance_tips: adapted.applianceTips,
           safety_notes: adapted.safetyNotes,
         },

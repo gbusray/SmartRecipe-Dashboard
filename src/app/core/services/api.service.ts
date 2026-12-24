@@ -104,6 +104,7 @@ export interface AdaptedRecipeDetailDto {
   prepTimeMin: number;
   ingredients: AdaptedIngredientDto[];
   steps: string[];
+  standardSteps?: string[];
   applianceTips: ApplianceTipDto[];
   safetyNotes: string[];
 }

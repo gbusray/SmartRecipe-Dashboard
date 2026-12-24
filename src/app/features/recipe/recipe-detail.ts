@@ -44,6 +44,7 @@ export interface RecipeDetailViewModel {
   prepTimeMin: number | null;
   ingredients: ParsedIngredient[];
   steps: string[];
+  standardSteps: string[];
   conflictingAllergens: string[];
   appliedRestrictions: string[];
   applianceTips: ApplianceTipDto[];
@@ -403,6 +404,17 @@ export class RecipeDetail implements OnInit {
             : [];
     const steps = rawSteps.map((s) => String(s)).filter((s) => s.trim().length > 0);
 
+    const rawStandardSteps = Array.isArray(localizedBlock['standard_steps'])
+      ? localizedBlock['standard_steps']
+      : Array.isArray(localizedBlock['standardSteps'])
+        ? localizedBlock['standardSteps']
+        : Array.isArray(obj['standard_steps'])
+          ? obj['standard_steps']
+          : Array.isArray(obj['standardSteps'])
+            ? obj['standardSteps']
+            : [];
+    const standardSteps = rawStandardSteps.map((s) => String(s)).filter((s) => s.trim().length > 0);
+
     const rawTips = Array.isArray(localizedBlock['appliance_tips'])
       ? localizedBlock['appliance_tips']
       : Array.isArray(localizedBlock['applianceTips'])
@@ -471,6 +483,7 @@ export class RecipeDetail implements OnInit {
       prepTimeMin,
       ingredients,
       steps,
+      standardSteps,
       applianceTips,
       safetyNotes,
       relatedRecipes,
@@ -497,6 +510,7 @@ export class RecipeDetail implements OnInit {
       prepTimeMin: parsed.prepTimeMin,
       ingredients: parsed.ingredients,
       steps: parsed.steps,
+      standardSteps: parsed.standardSteps,
       conflictingAllergens: dto.conflictingAllergens || [],
       appliedRestrictions: [],
       applianceTips: parsed.applianceTips,
@@ -526,6 +540,7 @@ export class RecipeDetail implements OnInit {
       prepTimeMin: parsed.prepTimeMin,
       ingredients: parsed.ingredients,
       steps: parsed.steps,
+      standardSteps: parsed.standardSteps,
       conflictingAllergens: [],
       appliedRestrictions: dto.appliedRestrictions || [],
       applianceTips: parsed.applianceTips,
