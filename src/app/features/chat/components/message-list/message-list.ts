@@ -83,11 +83,20 @@ export class MessageList implements OnChanges, OnDestroy {
 
   public getCheckableAlerts(data: RecipeAdaptationPayloadDto): AllergenAlertDto[] {
     if (!data.allergenAlerts?.length) return [];
-    const swappedNames = data.substitutions.map((s) => s.originalIngredient.toLowerCase().trim());
+    const swappedOriginals = data.substitutions
+      .map((s) => s.originalIngredient.toLowerCase().trim())
+      .join(' ');
+    const stopWords = new Set(['ve', 'veya', 'ile', 'için', 'and', 'or', 'for', 'with', 'the']);
+
     return data.allergenAlerts.filter((alert) => {
-      if (alert.severity !== 'critical') return true;
       const ing = alert.conflictingIngredient.toLowerCase().trim();
-      return !swappedNames.some((s) => s.includes(ing) || ing.includes(s));
+      const tokens = ing
+        .split(/[\s,/()+-]+/)
+        .filter((t) => t.length >= 3 && !stopWords.has(t));
+      if (tokens.length > 0 && tokens.every((t) => swappedOriginals.includes(t))) {
+        return false;
+      }
+      return true;
     });
   }
 
