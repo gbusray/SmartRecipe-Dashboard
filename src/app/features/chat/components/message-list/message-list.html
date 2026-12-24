@@ -97,8 +97,8 @@
             </div>
           }
 
-          <!-- Ingredient Changes & Compact Allergen Alerts -->
-          @if (data.substitutions.length > 0 || data.allergenAlerts.length > 0) {
+          <!-- Ingredient Changes & Compact Label-Check Alerts -->
+          @if (data.substitutions.length > 0 || getCheckableAlerts(data).length > 0) {
             <div class="space-y-2 pt-1">
               @if (data.substitutions.length > 0) {
                 <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
@@ -106,17 +106,17 @@
                 </h4>
               } @else {
                 <h4 class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                  {{ 'CHAT.ADAPTATION.ALLERGEN_ALERTS' | translate }} ({{ data.allergenAlerts.length }})
+                  {{ 'CHAT.ADAPTATION.ALLERGEN_ALERTS' | translate }} ({{ getCheckableAlerts(data).length }})
                 </h4>
               }
 
-              @if (data.allergenAlerts.length > 0) {
+              @if (getCheckableAlerts(data).length > 0) {
                 <div class="px-3 py-2 rounded-xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center gap-x-1.5 gap-y-1">
                   <span class="font-bold shrink-0">⚠️ {{ 'CHAT.ADAPTATION.VERIFY_INGREDIENTS_PREFIX' | translate }}</span>
-                  @for (alert of data.allergenAlerts; track $index) {
+                  @for (alert of getCheckableAlerts(data); track $index) {
                     <span class="inline-flex items-center gap-1 font-medium">
                       <span class="font-semibold">{{ alert.conflictingIngredient }}</span>
-                      <span class="text-amber-700/80 dark:text-amber-300/80">({{ alert.allergenLabel }})</span>@if ($index < data.allergenAlerts.length - 1) {<span>,</span>}
+                      <span class="text-amber-700/80 dark:text-amber-300/80">({{ alert.allergenLabel }})</span>@if ($index < getCheckableAlerts(data).length - 1) {<span>,</span>}
                     </span>
                   }
                 </div>

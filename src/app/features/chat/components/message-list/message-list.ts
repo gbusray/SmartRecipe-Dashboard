@@ -14,6 +14,7 @@ import { CommonModule } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MarkdownPipe } from '../../../../shared/pipes/markdown.pipe';
 import {
+  AllergenAlertDto,
   CnnPredictionMetadataDto,
   RecipeAdaptationPayloadDto,
 } from '../../../../core/services/api.service';
@@ -78,6 +79,16 @@ export class MessageList implements OnChanges, OnDestroy {
 
   public get activeLoadingStageKey(): string {
     return this.loadingStageKeys[this.loadingStageIndex()] ?? this.loadingStageKeys[0];
+  }
+
+  public getCheckableAlerts(data: RecipeAdaptationPayloadDto): AllergenAlertDto[] {
+    if (!data.allergenAlerts?.length) return [];
+    const swappedNames = data.substitutions.map((s) => s.originalIngredient.toLowerCase().trim());
+    return data.allergenAlerts.filter((alert) => {
+      if (alert.severity !== 'critical') return true;
+      const ing = alert.conflictingIngredient.toLowerCase().trim();
+      return !swappedNames.some((s) => s.includes(ing) || ing.includes(s));
+    });
   }
 
   public formatDishName(rawClass?: string): string {
