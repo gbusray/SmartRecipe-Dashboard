@@ -198,9 +198,9 @@
                   </h4>
                   <ul class="grid sm:grid-cols-2 gap-1.5 text-sm">
                     @for (ing of recipe.ingredients; track $index) {
-                      <li class="flex items-start gap-2 px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 min-w-0">
-                        <span class="font-semibold text-slate-900 dark:text-slate-100 break-words">{{ ing.amount }}</span>
-                        <div class="min-w-0 flex-1 break-words">
+                      <li class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 min-w-0">
+                        <span class="font-semibold text-slate-900 dark:text-slate-100 max-w-full break-words">{{ ing.amount }}</span>
+                        <div class="min-w-[8rem] flex-1 break-words">
                           <span class="text-slate-800 dark:text-slate-200">{{ ing.item }}</span>
                           @if (ing.isSubstituted) {
                             <span class="ml-1.5 inline-block px-1.5 py-0.2 rounded text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
